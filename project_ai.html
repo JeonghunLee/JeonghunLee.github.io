@@ -487,7 +487,7 @@ The blog is primarily written in Korean, with <strong>English support available 
 <li><strong>Purpose</strong><ul>
 <li><strong>Parallel AI Agent development</strong> for embedded systems on one Linux server</li>
 <li>Several AI Agents (Claude Code, Codex) work at the same time, on different tasks or as independent reviewers</li>
-<li>Agents do not disturb each other: <strong>Git Worktree</strong> for the source, <strong>Device Lock</strong> for the boards</li>
+<li>Agents do not disturb each other: <strong>Git Worktree</strong> for the source, and the Sub Agent uses a <strong>Device Lock</strong> for each board</li>
 <li>Agents do not wait for easy work: a <strong>Sub Agent (Local LLM, Ollama)</strong> runs CI/CD/CT, repeated tests, Git, and logs from a shared <strong>Queue (FIFO / Priority)</strong></li>
 </ul>
 </li>
@@ -500,14 +500,16 @@ The blog is primarily written in Korean, with <strong>English support available 
         A2["Codex &lt;br/&gt; own Worktree"]
     end
 
-    MCP(["MCP Server &lt;br/&gt; Device Lock"])
+    MCP(["MCP Server &lt;br/&gt; SSH + STDIO"])
 
     subgraph SUB["Sub Agent: Local LLM (Ollama)"]
         QUEUE["Queue &lt;br/&gt; FIFO / Priority"]
+        LOCK(["Device Lock &lt;br/&gt; one job per board"])
         CICD["CI / CD / CT &lt;br/&gt; Build, Flash, Test"]
         GIT["Git &lt;br/&gt; Commit, Push, PR"]
         LOG["Logs &lt;br/&gt; UART, /proc, /sys"]
-        QUEUE --&gt; CICD &amp; GIT &amp; LOG
+        QUEUE --&gt; LOCK &amp; GIT &amp; LOG
+        LOCK --&gt; CICD
     end
 
     TARGET["Embedded Target &lt;br/&gt; Board / QEMU"]
@@ -524,7 +526,7 @@ The blog is primarily written in Korean, with <strong>English support available 
     classDef target fill:#7048e833,stroke:#7048e8,stroke-width:2px
     class A1,A2 entry
     class QUEUE,CICD,GIT,LOG result
-    class MCP,REPORT focus
+    class MCP,LOCK,REPORT focus
     class TARGET target
     style AGENTS fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
     style SUB fill:#2f9e4411,stroke:#2f9e44,stroke-dasharray:5 5</code></pre>
