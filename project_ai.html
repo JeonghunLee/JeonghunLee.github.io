@@ -485,23 +485,49 @@ The blog is primarily written in Korean, with <strong>English support available 
 <p><br/></p>
 <ul>
 <li><strong>Purpose</strong><ul>
-<li>MCP Server for embedded development on a Linux server</li>
-<li><strong>AI Agent (Claude Code, Codex)</strong>: Command, Analysis, Development, and Review</li>
-<li><strong>Sub Agent (Local LLM, Ollama)</strong>: all easy work such as CI/CD/CT, repeated tests, Git, and logs</li>
-<li>Share the Sub Agent through a <strong>Queue (FIFO / Priority)</strong>, in parallel with the AI Agents</li>
-<li>Share boards between AI Agents using <strong>Device Lock</strong></li>
+<li><strong>Parallel AI Agent development</strong> for embedded systems on one Linux server</li>
+<li>Several AI Agents (Claude Code, Codex) work at the same time, on different tasks or as independent reviewers</li>
+<li>Agents do not disturb each other: <strong>Git Worktree</strong> for the source, <strong>Device Lock</strong> for the boards</li>
+<li>Agents do not wait for easy work: a <strong>Sub Agent (Local LLM, Ollama)</strong> runs CI/CD/CT, repeated tests, Git, and logs from a shared <strong>Queue (FIFO / Priority)</strong></li>
 </ul>
 </li>
 </ul>
 <p><br/></p>
-<pre class="mermaid"><code>flowchart LR
-    AGENT["AI Agent &lt;br/&gt; Claude Code / Codex"] --&gt;|command| MCP["MCP Server &lt;br/&gt; Device Lock"]
-    MCP --&gt; SUB["Sub Agent &lt;br/&gt; Local LLM, Queue"]
-    SUB --&gt; CICD["CI / CD / CT &lt;br/&gt; Build, Deploy, Flash, Test"]
-    SUB --&gt; GIT["Git &lt;br/&gt; Commit, Push, Pull Request"]
-    SUB --&gt; LOG["Logs &lt;br/&gt; UART, /proc, /sys"]
-    CICD --&gt; TARGET["Embedded Target &lt;br/&gt; Board / QEMU"]
-    CICD &amp; GIT &amp; LOG --&gt; REPORT["Report &lt;br/&gt; Results, Failure Rate"]</code></pre>
+<pre class="mermaid"><code>flowchart TB
+    subgraph AGENTS["AI Agents in parallel"]
+        direction LR
+        A1["Claude Code &lt;br/&gt; own Worktree"]
+        A2["Codex &lt;br/&gt; own Worktree"]
+    end
+
+    MCP(["MCP Server &lt;br/&gt; Device Lock"])
+
+    subgraph SUB["Sub Agent: Local LLM (Ollama)"]
+        QUEUE["Queue &lt;br/&gt; FIFO / Priority"]
+        CICD["CI / CD / CT &lt;br/&gt; Build, Flash, Test"]
+        GIT["Git &lt;br/&gt; Commit, Push, PR"]
+        LOG["Logs &lt;br/&gt; UART, /proc, /sys"]
+        QUEUE --&gt; CICD &amp; GIT &amp; LOG
+    end
+
+    TARGET["Embedded Target &lt;br/&gt; Board / QEMU"]
+    REPORT(["Report &lt;br/&gt; Results, Failure Rate"])
+
+    A1 &amp; A2 --&gt;|command| MCP
+    MCP --&gt; QUEUE
+    CICD &lt;--&gt; TARGET
+    CICD &amp; GIT &amp; LOG --&gt; REPORT
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:3px,font-weight:bold
+    classDef target fill:#7048e833,stroke:#7048e8,stroke-width:2px
+    class A1,A2 entry
+    class QUEUE,CICD,GIT,LOG result
+    class MCP,REPORT focus
+    class TARGET target
+    style AGENTS fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
+    style SUB fill:#2f9e4411,stroke:#2f9e44,stroke-dasharray:5 5</code></pre>
 <p>The AI Agents analyze the report and decide the next command.</p>
 <p><br/></p>
 <ul>
@@ -526,7 +552,6 @@ The blog is primarily written in Korean, with <strong>English support available 
 <li>Repeated tests to find the <strong>failure rate</strong>, also from Github Issue labels</li>
 <li>Serial (UART), GDB, and Profiler</li>
 <li>Firmware execution and Crash Dump analysis on a <strong>QEMU virtual board (Cortex-M3)</strong></li>
-<li>Parallel development using <strong>Git Worktree</strong></li>
 <li>GitHub Actions CI, Release, and documentation</li>
 </ul>
 </li>
@@ -535,7 +560,7 @@ The blog is primarily written in Korean, with <strong>English support available 
 <div class="admonition success">
 <p class="admonition-title">Technical Summary</p>
 <ul>
-<li>MCP-based Linux Development Server for AI Agents and a Local LLM using <strong>Python, MCP, SSH, Ollama, QEMU, GDB, pytest, GitHub Actions, and MkDocs</strong>.</li>
+<li>Parallel AI Agent development on a Linux server using <strong>Python, MCP, SSH, Git Worktree, Ollama, QEMU, GDB, pytest, GitHub Actions, and MkDocs</strong>.</li>
 </ul>
 </div>
 <p><br/></p>
