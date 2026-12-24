@@ -114,7 +114,7 @@
 * **Purpose**
     * **Parallel AI Agent development** for embedded systems on one Linux server
     * Several AI Agents (Claude Code, Codex) work at the same time, on different tasks or as independent reviewers
-    * Agents do not disturb each other: **Git Worktree** for the source, **Device Lock** for the boards
+    * Agents do not disturb each other: **Git Worktree** for the source, and the Sub Agent uses a **Device Lock** for each board
     * Agents do not wait for easy work: a **Sub Agent (Local LLM, Ollama)** runs CI/CD/CT, repeated tests, Git, and logs from a shared **Queue (FIFO / Priority)**
 
 <br>
@@ -127,14 +127,16 @@ flowchart TB
         A2["Codex <br/> own Worktree"]
     end
 
-    MCP(["MCP Server <br/> Device Lock"])
+    MCP(["MCP Server <br/> SSH + STDIO"])
 
     subgraph SUB["Sub Agent: Local LLM (Ollama)"]
         QUEUE["Queue <br/> FIFO / Priority"]
+        LOCK(["Device Lock <br/> one job per board"])
         CICD["CI / CD / CT <br/> Build, Flash, Test"]
         GIT["Git <br/> Commit, Push, PR"]
         LOG["Logs <br/> UART, /proc, /sys"]
-        QUEUE --> CICD & GIT & LOG
+        QUEUE --> LOCK & GIT & LOG
+        LOCK --> CICD
     end
 
     TARGET["Embedded Target <br/> Board / QEMU"]
@@ -151,7 +153,7 @@ flowchart TB
     classDef target fill:#7048e833,stroke:#7048e8,stroke-width:2px
     class A1,A2 entry
     class QUEUE,CICD,GIT,LOG result
-    class MCP,REPORT focus
+    class MCP,LOCK,REPORT focus
     class TARGET target
     style AGENTS fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
     style SUB fill:#2f9e4411,stroke:#2f9e44,stroke-dasharray:5 5
