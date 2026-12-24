@@ -112,23 +112,49 @@
 <br>
 
 * **Purpose**
-    * MCP Server for embedded development on a Linux server
-    * **AI Agent (Claude Code, Codex)**: Command, Analysis, Development, and Review
-    * **Sub Agent (Local LLM, Ollama)**: all easy work such as CI/CD/CT, repeated tests, Git, and logs
-    * Share the Sub Agent through a **Queue (FIFO / Priority)**, in parallel with the AI Agents
-    * Share boards between AI Agents using **Device Lock**
+    * **Parallel AI Agent development** for embedded systems on one Linux server
+    * Several AI Agents (Claude Code, Codex) work at the same time, on different tasks or as independent reviewers
+    * Agents do not disturb each other: **Git Worktree** for the source, **Device Lock** for the boards
+    * Agents do not wait for easy work: a **Sub Agent (Local LLM, Ollama)** runs CI/CD/CT, repeated tests, Git, and logs from a shared **Queue (FIFO / Priority)**
 
 <br>
 
 ```mermaid
-flowchart LR
-    AGENT["AI Agent <br/> Claude Code / Codex"] -->|command| MCP["MCP Server <br/> Device Lock"]
-    MCP --> SUB["Sub Agent <br/> Local LLM, Queue"]
-    SUB --> CICD["CI / CD / CT <br/> Build, Deploy, Flash, Test"]
-    SUB --> GIT["Git <br/> Commit, Push, Pull Request"]
-    SUB --> LOG["Logs <br/> UART, /proc, /sys"]
-    CICD --> TARGET["Embedded Target <br/> Board / QEMU"]
-    CICD & GIT & LOG --> REPORT["Report <br/> Results, Failure Rate"]
+flowchart TB
+    subgraph AGENTS["AI Agents in parallel"]
+        direction LR
+        A1["Claude Code <br/> own Worktree"]
+        A2["Codex <br/> own Worktree"]
+    end
+
+    MCP(["MCP Server <br/> Device Lock"])
+
+    subgraph SUB["Sub Agent: Local LLM (Ollama)"]
+        QUEUE["Queue <br/> FIFO / Priority"]
+        CICD["CI / CD / CT <br/> Build, Flash, Test"]
+        GIT["Git <br/> Commit, Push, PR"]
+        LOG["Logs <br/> UART, /proc, /sys"]
+        QUEUE --> CICD & GIT & LOG
+    end
+
+    TARGET["Embedded Target <br/> Board / QEMU"]
+    REPORT(["Report <br/> Results, Failure Rate"])
+
+    A1 & A2 -->|command| MCP
+    MCP --> QUEUE
+    CICD <--> TARGET
+    CICD & GIT & LOG --> REPORT
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:3px,font-weight:bold
+    classDef target fill:#7048e833,stroke:#7048e8,stroke-width:2px
+    class A1,A2 entry
+    class QUEUE,CICD,GIT,LOG result
+    class MCP,REPORT focus
+    class TARGET target
+    style AGENTS fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
+    style SUB fill:#2f9e4411,stroke:#2f9e44,stroke-dasharray:5 5
 ```
 
 The AI Agents analyze the report and decide the next command.
@@ -149,12 +175,11 @@ The AI Agents analyze the report and decide the next command.
     * Repeated tests to find the **failure rate**, also from Github Issue labels
     * Serial (UART), GDB, and Profiler
     * Firmware execution and Crash Dump analysis on a **QEMU virtual board (Cortex-M3)**
-    * Parallel development using **Git Worktree**
     * GitHub Actions CI, Release, and documentation
 
 <br>
 
 !!! success "Technical Summary"
-    - MCP-based Linux Development Server for AI Agents and a Local LLM using **Python, MCP, SSH, Ollama, QEMU, GDB, pytest, GitHub Actions, and MkDocs**.
+    - Parallel AI Agent development on a Linux server using **Python, MCP, SSH, Git Worktree, Ollama, QEMU, GDB, pytest, GitHub Actions, and MkDocs**.
 
 <br>
