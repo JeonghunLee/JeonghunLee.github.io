@@ -68,14 +68,54 @@
 <br>
 
 * **Purpose**
-    * AI-driven Continuous Testing workflow for embedded systems
-    * Support **pytest-based CT** and **unittest-based Unit Test**
-    * Support **Mock / HIL test environments**
-    * Support hardware test automation with TEST Interface and Equipment separation
-    * Support **Local LLM Test Review using Ollama**
-    * Support VS Code **Testing / Run and Debug**
-    * Generate TEST execution history and reports using **Markdown**
-    * Support documentation and document conversion using **MkDocs / Pandoc**
+    * **AI-driven Continuous Testing** for embedded software: unit tests, integration tests, and hardware validation in one project
+    * Start the same tests from **VS Code**, an **AI Agent (local MCP)**, or **GitHub Issues / Actions**
+    * Validate firmware step by step: **Mock → QEMU → HIL**, and flash only the image that passed the earlier tests
+    * Review results with a **Local LLM (Ollama)**, and keep every run as a **Markdown** report and history
+
+<br>
+
+```mermaid
+flowchart TB
+    subgraph ENTRY["Test Request"]
+        direction LR
+        VS["VS Code / CLI <br/> Testing, Tasks"]
+        MCP["AI Agent <br/> Local MCP (STDIO)"]
+        GH["GitHub <br/> Issue / Actions"]
+    end
+
+    RUN["pytest CT / unittest <br/> Mock or HIL fixture"]
+
+    subgraph TIER["Tiered Firmware Validation"]
+        direction LR
+        T1["Tier 1: Host <br/> unittest, Mock HAL"]
+        QEMU["Tier 1: QEMU <br/> Firmware boot"]
+        HIL(["Tier 2: HIL <br/> Flash, Measure"])
+        T1 -->|pass| QEMU
+        QEMU -->|pass| HIL
+    end
+
+    RES["Result JSON / Log <br/> Execution ID"]
+    LLM["Local LLM (Ollama) <br/> pytest CT analysis"]
+    REPORT(["Markdown Report <br/> MkDocs, Pandoc, GitHub Issue"])
+    EVID(["Tiered Report <br/> Evidence for each stage"])
+
+    VS & MCP & GH --> RUN
+    VS --> T1
+    RUN --> RES
+    RES --> LLM --> REPORT
+    RES --> REPORT
+    TIER --> EVID
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:3px,font-weight:bold
+    class VS,MCP,GH entry
+    class RUN,T1,QEMU,RES,LLM result
+    class HIL,REPORT,EVID focus
+    style ENTRY fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
+    style TIER fill:#2f9e4411,stroke:#2f9e44,stroke-dasharray:5 5
+```
 
 <br>
 
@@ -83,27 +123,28 @@
     * :fontawesome-brands-git-alt: GIT: https://github.com/JeonghunLee/AI-driven-CI-CT
     * Supported Documentation: **GithubPages** Hosting only  
         * :fontawesome-solid-book: DOC: [Documentation](https://jeonghunlee.github.io/AI-driven-CI-CT/index.html)
-    * Supported Github Issues: **Github Issues and REPORTS/RESULTS (Automation)**:   
+        * :fontawesome-solid-book: DOC: [System Architecture](https://jeonghunlee.github.io/AI-driven-CI-CT/architecture/system-architecture.html)
+        * :fontawesome-solid-book: DOC: [AI Agent and MCP](https://jeonghunlee.github.io/AI-driven-CI-CT/architecture/ai-agent-mcp.html)
+        * :fontawesome-solid-book: DOC: [Mock / QEMU / HIL](https://jeonghunlee.github.io/AI-driven-CI-CT/architecture/mock-qemu-hil.html)
+    * Supported Github Issues: **Github Issues and REPORTS/RESULTS (Automation)**   
         * :material-alert-circle-outline: [Github Issues (Automation)](https://github.com/JeonghunLee/AI-driven-CI-CT/issues)         
-    * **TEST REPORTS/RESULTS (Automation)**:   
+    * **TEST REPORTS/RESULTS (Automation)**   
         * :material-test-tube: [Pytest TEST Results](https://jeonghunlee.github.io/AI-driven-CI-CT/tests/pytest/index.html)
         * :material-test-tube: [Unittest TEST Results](https://jeonghunlee.github.io/AI-driven-CI-CT/tests/unittest/index.html)
 
 * **Scope**
-    * Embedded Continuous Testing
-    * Pytest TEST Case / TEST ID management
-    * Unittest function-based testing
-    * Fixture-based Mock / HIL environment
-    * TEST Interface / Equipment automation
-    * VS Code Testing Adapter / Discovery
-    * Local LLM Test Analysis and Review
-    * Execution ID / TEST Result history
-    * MkDocs / Pandoc TEST documentation
+    * **pytest CT** managed by TEST ID (UART, USB, Network), and function-level **unittest**
+    * Fixtures that combine the TEST Interface and Equipment, in **Mock or HIL** mode
+    * **Tiered firmware validation**: Host tests, QEMU boot, then optional Flash and measurement on a real board
+    * HIL bench support: **PyVISA, Saleae Logic 2, Digilent WaveForms**, with a Device Lock, SHA-256 image check, and recovery
+    * **Local MCP Server** that runs only registered tests for the AI Agent
+    * GitHub Actions on GitHub-hosted runners (Mock) and **Self-hosted runners (HIL)**
+    * Failure analysis with Ollama, and reports with MkDocs and Pandoc
 
 <br>
 
 !!! success "Technical Summary"
-    - AI-driven Embedded Continuous Testing using **pytest, unittest, Mock/HIL, hardware test automation, VS Code Testing, Ollama, MkDocs, and Pandoc**.
+    - AI-driven Embedded Continuous Testing using **Python, pytest, unittest, Mock/QEMU/HIL, MCP, Ollama, VS Code, GitHub Actions, MkDocs, and Pandoc**.
 
 <br>
 
