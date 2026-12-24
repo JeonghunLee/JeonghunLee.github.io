@@ -141,7 +141,7 @@ flowchart TB
     REPORT(["Report <br/> Results, Failure Rate"])
 
     A1 & A2 -->|command| MCP
-    MCP --> QUEUE
+    MCP --> SUB
     CICD <--> TARGET
     CICD & GIT & LOG --> REPORT
 
