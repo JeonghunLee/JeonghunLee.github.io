@@ -426,17 +426,53 @@ The blog is primarily written in Korean, with <strong>English support available 
 <p><br/></p>
 <ul>
 <li><strong>Purpose</strong><ul>
-<li>AI-driven Continuous Testing workflow for embedded systems</li>
-<li>Support <strong>pytest-based CT</strong> and <strong>unittest-based Unit Test</strong></li>
-<li>Support <strong>Mock / HIL test environments</strong></li>
-<li>Support hardware test automation with TEST Interface and Equipment separation</li>
-<li>Support <strong>Local LLM Test Review using Ollama</strong></li>
-<li>Support VS Code <strong>Testing / Run and Debug</strong></li>
-<li>Generate TEST execution history and reports using <strong>Markdown</strong></li>
-<li>Support documentation and document conversion using <strong>MkDocs / Pandoc</strong></li>
+<li><strong>AI-driven Continuous Testing</strong> for embedded software: unit tests, integration tests, and hardware validation in one project</li>
+<li>Start the same tests from <strong>VS Code</strong>, an <strong>AI Agent (local MCP)</strong>, or <strong>GitHub Issues / Actions</strong></li>
+<li>Validate firmware step by step: <strong>Mock → QEMU → HIL</strong>, and flash only the image that passed the earlier tests</li>
+<li>Review results with a <strong>Local LLM (Ollama)</strong>, and keep every run as a <strong>Markdown</strong> report and history</li>
 </ul>
 </li>
 </ul>
+<p><br/></p>
+<pre class="mermaid"><code>flowchart TB
+    subgraph ENTRY["Test Request"]
+        direction LR
+        VS["VS Code / CLI &lt;br/&gt; Testing, Tasks"]
+        MCP["AI Agent &lt;br/&gt; Local MCP (STDIO)"]
+        GH["GitHub &lt;br/&gt; Issue / Actions"]
+    end
+
+    RUN["pytest CT / unittest &lt;br/&gt; Mock or HIL fixture"]
+
+    subgraph TIER["Tiered Firmware Validation"]
+        direction LR
+        T1["Tier 1: Host &lt;br/&gt; unittest, Mock HAL"]
+        QEMU["Tier 1: QEMU &lt;br/&gt; Firmware boot"]
+        HIL(["Tier 2: HIL &lt;br/&gt; Flash, Measure"])
+        T1 --&gt;|pass| QEMU
+        QEMU --&gt;|pass| HIL
+    end
+
+    RES["Result JSON / Log &lt;br/&gt; Execution ID"]
+    LLM["Local LLM (Ollama) &lt;br/&gt; pytest CT analysis"]
+    REPORT(["Markdown Report &lt;br/&gt; MkDocs, Pandoc, GitHub Issue"])
+    EVID(["Tiered Report &lt;br/&gt; Evidence for each stage"])
+
+    VS &amp; MCP &amp; GH --&gt; RUN
+    VS --&gt; T1
+    RUN --&gt; RES
+    RES --&gt; LLM --&gt; REPORT
+    RES --&gt; REPORT
+    TIER --&gt; EVID
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:3px,font-weight:bold
+    class VS,MCP,GH entry
+    class RUN,T1,QEMU,RES,LLM result
+    class HIL,REPORT,EVID focus
+    style ENTRY fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
+    style TIER fill:#2f9e4411,stroke:#2f9e44,stroke-dasharray:5 5</code></pre>
 <p><br/></p>
 <ul>
 <li>
@@ -445,13 +481,16 @@ The blog is primarily written in Korean, with <strong>English support available 
 <li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"></path></svg></span> GIT: <a href="https://github.com/JeonghunLee/AI-driven-CI-CT">https://github.com/JeonghunLee/AI-driven-CI-CT</a></li>
 <li>Supported Documentation: <strong>GithubPages</strong> Hosting only  <ul>
 <li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/AI-driven-CI-CT/index.html">Documentation</a></li>
+<li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/AI-driven-CI-CT/architecture/system-architecture.html">System Architecture</a></li>
+<li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/AI-driven-CI-CT/architecture/ai-agent-mcp.html">AI Agent and MCP</a></li>
+<li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/AI-driven-CI-CT/architecture/mock-qemu-hil.html">Mock / QEMU / HIL</a></li>
 </ul>
 </li>
-<li>Supported Github Issues: <strong>Github Issues and REPORTS/RESULTS (Automation)</strong>:   <ul>
+<li>Supported Github Issues: <strong>Github Issues and REPORTS/RESULTS (Automation)</strong> <ul>
 <li><span class="twemoji"><svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M11 15h2v2h-2zm0-8h2v6h-2zm1-5C6.47 2 2 6.5 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2m0 18a8 8 0 0 1-8-8 8 8 0 0 1 8-8 8 8 0 0 1 8 8 8 8 0 0 1-8 8"></path></svg></span> <a href="https://github.com/JeonghunLee/AI-driven-CI-CT/issues">Github Issues (Automation)</a> </li>
 </ul>
 </li>
-<li><strong>TEST REPORTS/RESULTS (Automation)</strong>:   <ul>
+<li><strong>TEST REPORTS/RESULTS (Automation)</strong> <ul>
 <li><span class="twemoji"><svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M7 2v2h1v14a4 4 0 0 0 4 4 4 4 0 0 0 4-4V4h1V2zm4 14c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1m2-4c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1m1-5h-4V4h4z"></path></svg></span> <a href="https://jeonghunlee.github.io/AI-driven-CI-CT/tests/pytest/index.html">Pytest TEST Results</a></li>
 <li><span class="twemoji"><svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M7 2v2h1v14a4 4 0 0 0 4 4 4 4 0 0 0 4-4V4h1V2zm4 14c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1m2-4c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1m1-5h-4V4h4z"></path></svg></span> <a href="https://jeonghunlee.github.io/AI-driven-CI-CT/tests/unittest/index.html">Unittest TEST Results</a></li>
 </ul>
@@ -461,15 +500,13 @@ The blog is primarily written in Korean, with <strong>English support available 
 <li>
 <p><strong>Scope</strong></p>
 <ul>
-<li>Embedded Continuous Testing</li>
-<li>Pytest TEST Case / TEST ID management</li>
-<li>Unittest function-based testing</li>
-<li>Fixture-based Mock / HIL environment</li>
-<li>TEST Interface / Equipment automation</li>
-<li>VS Code Testing Adapter / Discovery</li>
-<li>Local LLM Test Analysis and Review</li>
-<li>Execution ID / TEST Result history</li>
-<li>MkDocs / Pandoc TEST documentation</li>
+<li><strong>pytest CT</strong> managed by TEST ID (UART, USB, Network), and function-level <strong>unittest</strong></li>
+<li>Fixtures that combine the TEST Interface and Equipment, in <strong>Mock or HIL</strong> mode</li>
+<li><strong>Tiered firmware validation</strong>: Host tests, QEMU boot, then optional Flash and measurement on a real board</li>
+<li>HIL bench support: <strong>PyVISA, Saleae Logic 2, Digilent WaveForms</strong>, with a Device Lock, SHA-256 image check, and recovery</li>
+<li><strong>Local MCP Server</strong> that runs only registered tests for the AI Agent</li>
+<li>GitHub Actions on GitHub-hosted runners (Mock) and <strong>Self-hosted runners (HIL)</strong></li>
+<li>Failure analysis with Ollama, and reports with MkDocs and Pandoc</li>
 </ul>
 </li>
 </ul>
@@ -477,7 +514,7 @@ The blog is primarily written in Korean, with <strong>English support available 
 <div class="admonition success">
 <p class="admonition-title">Technical Summary</p>
 <ul>
-<li>AI-driven Embedded Continuous Testing using <strong>pytest, unittest, Mock/HIL, hardware test automation, VS Code Testing, Ollama, MkDocs, and Pandoc</strong>.</li>
+<li>AI-driven Embedded Continuous Testing using <strong>Python, pytest, unittest, Mock/QEMU/HIL, MCP, Ollama, VS Code, GitHub Actions, MkDocs, and Pandoc</strong>.</li>
 </ul>
 </div>
 <p><br/></p>
