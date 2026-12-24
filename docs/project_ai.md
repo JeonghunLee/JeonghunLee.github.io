@@ -106,3 +106,37 @@
     - AI-driven Embedded Continuous Testing using **pytest, unittest, Mock/HIL, hardware test automation, VS Code Testing, Ollama, MkDocs, and Pandoc**.
 
 <br>
+
+## MCP-based Linux Development Server
+
+<br>
+
+* **Purpose**
+    * MCP Server for embedded development on a Linux server
+    * Connect Claude Code and Codex through **SSH + STDIO**
+    * Share boards between AI Agents using **Device Lock**
+    * Support firmware **Flash / Reset / UART Log** on a **QEMU virtual board (Cortex-M3)**
+    * Support **Register Read / Crash Dump** analysis for HardFault debugging
+    * Support parallel development using **Git Worktree**
+
+<br>
+
+* **Links**
+    * :fontawesome-brands-git-alt: GIT: https://github.com/JeonghunLee/MCP-based-Linux-Development-Server
+    * Supported Documentation: **GithubPages** Hosting only  
+        * :fontawesome-solid-book: DOC: [Documentation](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/index.html)
+
+* **Scope**
+    * MCP Server / Tool development
+    * Remote Linux development through SSH
+    * Shared device management
+    * QEMU-based firmware execution and test
+    * Cortex-M fault analysis
+    * GitHub Actions CI and documentation
+
+<br>
+
+!!! success "Technical Summary"
+    - MCP-based Linux Development Server for AI Agents using **Python, MCP, SSH, Device Lock, QEMU, pytest, GitHub Actions, and MkDocs**.
+
+<br>
