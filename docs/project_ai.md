@@ -113,11 +113,25 @@
 
 * **Purpose**
     * MCP Server for embedded development on a Linux server
-    * Connect Claude Code and Codex through **SSH + STDIO**
+    * **AI Agent (Claude Code, Codex)**: Command, Analysis, Development, and Review
+    * **Sub Agent (Local LLM, Ollama)**: all easy work such as CI/CD/CT, repeated tests, Git, and logs
+    * Share the Sub Agent through a **Queue (FIFO / Priority)**, in parallel with the AI Agents
     * Share boards between AI Agents using **Device Lock**
-    * Support firmware **Flash / Reset / UART Log** on a **QEMU virtual board (Cortex-M3)**
-    * Support **Register Read / Crash Dump** analysis for HardFault debugging
-    * Support parallel development using **Git Worktree**
+
+<br>
+
+```mermaid
+flowchart LR
+    AGENT["AI Agent <br/> Claude Code / Codex"] -->|command| MCP["MCP Server <br/> Device Lock"]
+    MCP --> SUB["Sub Agent <br/> Local LLM, Queue"]
+    SUB --> CICD["CI / CD / CT <br/> Build, Deploy, Flash, Test"]
+    SUB --> GIT["Git <br/> Commit, Push, Pull Request"]
+    SUB --> LOG["Logs <br/> UART, /proc, /sys"]
+    CICD --> TARGET["Embedded Target <br/> Board / QEMU"]
+    CICD & GIT & LOG --> REPORT["Report <br/> Results, Failure Rate"]
+```
+
+The AI Agents analyze the report and decide the next command.
 
 <br>
 
@@ -125,18 +139,22 @@
     * :fontawesome-brands-git-alt: GIT: https://github.com/JeonghunLee/MCP-based-Linux-Development-Server
     * Supported Documentation: **GithubPages** Hosting only  
         * :fontawesome-solid-book: DOC: [Documentation](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/index.html)
+        * :fontawesome-solid-book: DOC: [System Architecture](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/architecture.html)
+        * :fontawesome-solid-book: DOC: [Agents and Queue](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/agents.html)
+        * :fontawesome-solid-book: DOC: [Source Structure](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/source-structure.html)
 
 * **Scope**
-    * MCP Server / Tool development
-    * Remote Linux development through SSH
-    * Shared device management
-    * QEMU-based firmware execution and test
-    * Cortex-M fault analysis
-    * GitHub Actions CI and documentation
+    * MCP Server / Tool development through **SSH + STDIO**
+    * CI/CD/CT Pipeline: Build, Deploy, Flash, and parallel Tests
+    * Repeated tests to find the **failure rate**, also from Github Issue labels
+    * Serial (UART), GDB, and Profiler
+    * Firmware execution and Crash Dump analysis on a **QEMU virtual board (Cortex-M3)**
+    * Parallel development using **Git Worktree**
+    * GitHub Actions CI, Release, and documentation
 
 <br>
 
 !!! success "Technical Summary"
-    - MCP-based Linux Development Server for AI Agents using **Python, MCP, SSH, Device Lock, QEMU, pytest, GitHub Actions, and MkDocs**.
+    - MCP-based Linux Development Server for AI Agents and a Local LLM using **Python, MCP, SSH, Ollama, QEMU, GDB, pytest, GitHub Actions, and MkDocs**.
 
 <br>
