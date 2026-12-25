@@ -375,27 +375,67 @@ The blog is primarily written in Korean, with <strong>English support available 
 <h2 id="ai-agent-with-mcp">AI-Agent with MCP</h2>
 <p><br/></p>
 <ul>
-<li>
-<p><strong>Purpose</strong> </p>
+<li><strong>Purpose</strong><ul>
+<li><strong>AI Agent workflow based on MCP</strong>: AI Agents (Claude, Codex, Ollama) call local TEST tools through a <strong>Local MCP Server</strong></li>
+<li>Start the same tools from <strong>VS Code (AI Agent)</strong> or a <strong>GitHub Issue</strong></li>
+<li>Two CT paths for a GitHub Issue: <strong>GitHub Actions with a Self-hosted runner</strong>, or <strong>Jenkins</strong></li>
+<li>Report every Issue-based result back to the <strong>GitHub Issue</strong> as a comment</li>
+</ul>
+</li>
+</ul>
+<p><br/></p>
+<pre class="mermaid"><code>flowchart TB
+    subgraph ENTRY["Test Request"]
+        direction LR
+        AGENT["AI Agent &lt;br/&gt; VS Code MCP Gateway"]
+        ISSUE["GitHub Issue &lt;br/&gt; TEST Request, Label"]
+    end
+
+    subgraph CT["Continuous Testing"]
+        direction LR
+        RUNNER["GitHub Actions &lt;br/&gt; Self-hosted runner"]
+        JENKINS["Jenkins &lt;br/&gt; Webhook"]
+    end
+
+    BRIDGE["Python Bridge &lt;br/&gt; Issue to MCP request"]
+
+    subgraph LOCAL["Local MCP Server"]
+        direction LR
+        ENTRYPOINT["Entrypoint &lt;br/&gt; direct / runner"]
+        TOOLS(["Shared TEST Tools &lt;br/&gt; Setup, Test, Log"])
+        ENTRYPOINT --&gt; TOOLS
+    end
+
+    RESULT["Result JSON / Log"]
+    REPORT(["GitHub Issue Comment &lt;br/&gt; TEST Report"])
+
+    ISSUE --&gt;|runner| RUNNER
+    ISSUE --&gt;|direct| JENKINS
+    RUNNER &amp; JENKINS --&gt; BRIDGE --&gt; LOCAL
+    AGENT &lt;--&gt;|direct / tool result| LOCAL
+    LOCAL --&gt; RESULT --&gt; REPORT
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:3px,font-weight:bold
+    class AGENT,ISSUE entry
+    class RUNNER,JENKINS,BRIDGE,ENTRYPOINT,RESULT result
+    class TOOLS,REPORT focus
+    style ENTRY fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
+    style CT fill:#2f9e4411,stroke:#2f9e44,stroke-dasharray:5 5
+    style LOCAL fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5</code></pre>
+<p><br/></p>
 <ul>
-<li>AI Agent workflow based on MCP   </li>
-<li>Connect Claude, Codex, Ollama, and GitHub operations through MCP   </li>
-<li>Support MCP-based local execution </li>
-<li>Support <a href="https://jeonghunlee.github.io/local-ai-agent-mcp/architecture/automation-design.html">Devops CI/CD/CT automation</a> <ul>
-<li><strong>Github-based CT: Github Issue, GitHub Actions, and Self-hosted runner.</strong> </li>
-<li>Jenkins-based CT: Github Issue webhook and direct Local MCP execution.</li>
-<li>Github-based CI/CD: GitHub Actions on a GitHub-hosted runner for documentation build, deploy, and release.
-<br/></li>
-</ul>
-</li>
-</ul>
-</li>
 <li>
 <p><strong>Links</strong></p>
 <ul>
 <li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"></path></svg></span> GIT: <a href="https://github.com/JeonghunLee/local-ai-agent-mcp">https://github.com/JeonghunLee/local-ai-agent-mcp</a></li>
 <li>Supported Documentation: <strong>GithubPages</strong> Hosting only    <ul>
-<li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="project_documentation.html#github-pages-projects">Documentation</a> </li>
+<li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/local-ai-agent-mcp/index.html">Documentation</a></li>
+<li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/local-ai-agent-mcp/architecture/system-design.html">System Design</a></li>
+<li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/local-ai-agent-mcp/architecture/automation-design.html">Automation Design (CI/CD/CT)</a></li>
+<li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/local-ai-agent-mcp/mcp/mcp_gateway.html">MCP Gateway</a></li>
+<li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/local-ai-agent-mcp/mcp/mcp_server_local.html">Local MCP Server</a></li>
 </ul>
 </li>
 <li>Supported Github Issues: <strong>Github Issues and REPORTS/RESULTS (Automation)</strong> <ul>
@@ -407,11 +447,12 @@ The blog is primarily written in Korean, with <strong>English support available 
 <li>
 <p><strong>Scope</strong></p>
 <ul>
-<li>AI Agent usage</li>
-<li>MCP Tool integration</li>
-<li>GitHub automation</li>
-<li>Local TEST execution</li>
-<li>CI/CD/CT workflow</li>
+<li><strong>Local MCP Server</strong> in Python (STDIO) with two entrypoints, <strong>direct</strong> and <strong>runner</strong>, that share one runtime and one tool catalog</li>
+<li>TEST tools in three groups, <strong>Setup, Test, and Log</strong> (ping smoke tests now, real build, flash, and serial log tools planned)</li>
+<li><strong>Issue-based CT</strong>: the Issue label selects a Self-hosted runner or Jenkins</li>
+<li><strong>CI/CD</strong>: documentation build, deploy, and release with GitHub Actions on a GitHub-hosted runner</li>
+<li><strong>One rule file for all AI Agents</strong>: <code>AGENTS.md</code>, which <code>CLAUDE.md</code> only imports</li>
+<li>VS Code Tasks for the documentation on <strong>Windows and Linux</strong>, based on a Python venv</li>
 </ul>
 </li>
 </ul>
@@ -419,7 +460,7 @@ The blog is primarily written in Korean, with <strong>English support available 
 <div class="admonition success">
 <p class="admonition-title">Technical Summary</p>
 <ul>
-<li>AI-based CI/CD/CT automation for code generation, review, testing, and deployment..</li>
+<li>AI Agent and MCP based test automation using <strong>Python, MCP, VS Code, GitHub Issues, GitHub Actions, Self-hosted runner, Jenkins, and MkDocs</strong>.</li>
 </ul>
 </div>
 <p><br/></p>
