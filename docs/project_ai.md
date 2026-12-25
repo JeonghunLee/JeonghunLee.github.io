@@ -36,6 +36,11 @@
 <br>
 
 ```mermaid
+---
+config:
+  flowchart:
+    curve: step
+---
 flowchart TB
     subgraph ENTRY["Test Request"]
         direction LR
@@ -217,6 +222,11 @@ flowchart TB
 <br>
 
 ```mermaid
+---
+config:
+  flowchart:
+    curve: step
+---
 flowchart TB
     subgraph AGENTS["AI Agents in parallel"]
         direction LR
