@@ -434,7 +434,12 @@ The blog is primarily written in Korean, with <strong>English support available 
 </li>
 </ul>
 <p><br/></p>
-<pre class="mermaid"><code>flowchart TB
+<pre class="mermaid"><code>---
+config:
+  flowchart:
+    curve: step
+---
+flowchart TB
     subgraph ENTRY["Test Request"]
         direction LR
         VS["VS Code / CLI &lt;br/&gt; Testing, Tasks"]
@@ -442,7 +447,8 @@ The blog is primarily written in Korean, with <strong>English support available 
         GH["GitHub &lt;br/&gt; Issue / Actions"]
     end
 
-    RUN["pytest CT / unittest &lt;br/&gt; Mock or HIL fixture"]
+    RUN["pytest CT / unittest &lt;br/&gt; Fixture: Interfaces + Equipment"]
+    MDUT["DUT (Mock) &lt;br/&gt; Simulated in software"]
 
     subgraph TIER["Tiered Firmware Validation"]
         direction LR
@@ -453,6 +459,8 @@ The blog is primarily written in Korean, with <strong>English support available 
         QEMU --&gt;|pass| HIL
     end
 
+    BOARD["DUT (HIL) &lt;br/&gt; Real target board"]
+
     RES["Result JSON / Log &lt;br/&gt; Execution ID"]
     LLM["Local LLM (Ollama) &lt;br/&gt; pytest CT analysis"]
     REPORT(["Markdown Report &lt;br/&gt; MkDocs, Pandoc, GitHub Issue"])
@@ -461,6 +469,8 @@ The blog is primarily written in Korean, with <strong>English support available 
     VS &amp; MCP &amp; GH --&gt; RUN
     VS --&gt; T1
     RUN --&gt; RES
+    RUN --&gt;|mock| MDUT
+    HIL -.- BOARD
     RES --&gt; LLM --&gt; REPORT
     RES --&gt; REPORT
     TIER --&gt; EVID
@@ -469,8 +479,8 @@ The blog is primarily written in Korean, with <strong>English support available 
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:3px,font-weight:bold
     class VS,MCP,GH entry
-    class RUN,T1,QEMU,RES,LLM result
-    class HIL,REPORT,EVID focus
+    class RUN,T1,QEMU,RES,LLM,MDUT result
+    class HIL,REPORT,EVID,BOARD focus
     style ENTRY fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
     style TIER fill:#2f9e4411,stroke:#2f9e44,stroke-dasharray:5 5</code></pre>
 <p><br/></p>
@@ -482,6 +492,8 @@ The blog is primarily written in Korean, with <strong>English support available 
 <li>Supported Documentation: <strong>GithubPages</strong> Hosting only  <ul>
 <li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/AI-driven-CI-CT/index.html">Documentation</a></li>
 <li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/AI-driven-CI-CT/architecture/system-architecture.html">System Architecture</a></li>
+<li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/AI-driven-CI-CT/architecture/system-architecture.html#architecture-by-area">Architecture by Area</a></li>
+<li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/AI-driven-CI-CT/test-framework/fixtures.html">Fixtures</a></li>
 <li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/AI-driven-CI-CT/architecture/ai-agent-mcp.html">AI Agent and MCP</a></li>
 <li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/AI-driven-CI-CT/architecture/mock-qemu-hil.html">Mock / QEMU / HIL</a></li>
 </ul>
@@ -501,11 +513,12 @@ The blog is primarily written in Korean, with <strong>English support available 
 <p><strong>Scope</strong></p>
 <ul>
 <li><strong>pytest CT</strong> managed by TEST ID (UART, USB, Network), and function-level <strong>unittest</strong></li>
-<li>Fixtures that combine the TEST Interface and Equipment, in <strong>Mock or HIL</strong> mode</li>
+<li><strong>Fixtures</strong> that combine one or more TEST Interfaces and Equipment into one test set (<strong>Mock</strong> now, HIL fixtures planned)</li>
 <li><strong>Tiered firmware validation</strong>: Host tests, QEMU boot, then optional Flash and measurement on a real board</li>
-<li>HIL bench support: <strong>PyVISA, Saleae Logic 2, Digilent WaveForms</strong>, with a Device Lock, SHA-256 image check, and recovery</li>
+<li>HIL bench support in Tier 2: <strong>PyVISA, Saleae Logic 2, Digilent WaveForms</strong>, with a Device Lock, SHA-256 image check, and recovery</li>
+<li><strong>HIL permission</strong>: hardware tests are blocked by default for every entry point</li>
 <li><strong>Local MCP Server</strong> that runs only registered tests for the AI Agent</li>
-<li>GitHub Actions on GitHub-hosted runners (Mock) and <strong>Self-hosted runners (HIL)</strong></li>
+<li>GitHub Actions on GitHub-hosted and <strong>Self-hosted runners</strong> (Mock now, HIL on Self-hosted runners planned)</li>
 <li>Failure analysis with Ollama, and reports with MkDocs and Pandoc</li>
 </ul>
 </li>
