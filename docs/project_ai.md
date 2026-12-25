@@ -27,40 +27,82 @@
 
 <br>
 
+* **Purpose**
+    * **AI Agent workflow based on MCP**: AI Agents (Claude, Codex, Ollama) call local TEST tools through a **Local MCP Server**
+    * Start the same tools from **VS Code (AI Agent)** or a **GitHub Issue**
+    * Two CT paths for a GitHub Issue: **GitHub Actions with a Self-hosted runner**, or **Jenkins**
+    * Report every Issue-based result back to the **GitHub Issue** as a comment
 
-* **Purpose**    
-    * AI Agent workflow based on MCP   
-    * Connect Claude, Codex, Ollama, and GitHub operations through MCP   
-    * Support MCP-based local execution 
-    * Support [Devops CI/CD/CT automation](https://jeonghunlee.github.io/local-ai-agent-mcp/architecture/automation-design.html)   
-        * **Github-based CT: Github Issue, GitHub Actions, and Self-hosted runner.**    
-        * Jenkins-based CT: Github Issue webhook and direct Local MCP execution.
-        * Github-based CI/CD: GitHub Actions on a GitHub-hosted runner for documentation build, deploy, and release.
+<br>
+
+```mermaid
+flowchart TB
+    subgraph ENTRY["Test Request"]
+        direction LR
+        AGENT["AI Agent <br/> VS Code MCP Gateway"]
+        ISSUE["GitHub Issue <br/> TEST Request, Label"]
+    end
+
+    subgraph CT["Continuous Testing"]
+        direction LR
+        RUNNER["GitHub Actions <br/> Self-hosted runner"]
+        JENKINS["Jenkins <br/> Webhook"]
+    end
+
+    BRIDGE["Python Bridge <br/> Issue to MCP request"]
+
+    subgraph LOCAL["Local MCP Server"]
+        direction LR
+        ENTRYPOINT["Entrypoint <br/> direct / runner"]
+        TOOLS(["Shared TEST Tools <br/> Setup, Test, Log"])
+        ENTRYPOINT --> TOOLS
+    end
+
+    RESULT["Result JSON / Log"]
+    REPORT(["GitHub Issue Comment <br/> TEST Report"])
+
+    ISSUE -->|runner| RUNNER
+    ISSUE -->|direct| JENKINS
+    RUNNER & JENKINS --> BRIDGE --> LOCAL
+    AGENT <-->|direct / tool result| LOCAL
+    LOCAL --> RESULT --> REPORT
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:3px,font-weight:bold
+    class AGENT,ISSUE entry
+    class RUNNER,JENKINS,BRIDGE,ENTRYPOINT,RESULT result
+    class TOOLS,REPORT focus
+    style ENTRY fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
+    style CT fill:#2f9e4411,stroke:#2f9e44,stroke-dasharray:5 5
+    style LOCAL fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
+```
+
 <br>
 
 * **Links**
     * :fontawesome-brands-git-alt: GIT: https://github.com/JeonghunLee/local-ai-agent-mcp
     * Supported Documentation: **GithubPages** Hosting only    
-        * :fontawesome-solid-book: DOC: [Documentation](project_documentation.md#github-pages-projects) 
+        * :fontawesome-solid-book: DOC: [Documentation](https://jeonghunlee.github.io/local-ai-agent-mcp/index.html)
+        * :fontawesome-solid-book: DOC: [System Design](https://jeonghunlee.github.io/local-ai-agent-mcp/architecture/system-design.html)
+        * :fontawesome-solid-book: DOC: [Automation Design (CI/CD/CT)](https://jeonghunlee.github.io/local-ai-agent-mcp/architecture/automation-design.html)
+        * :fontawesome-solid-book: DOC: [MCP Gateway](https://jeonghunlee.github.io/local-ai-agent-mcp/mcp/mcp_gateway.html)
+        * :fontawesome-solid-book: DOC: [Local MCP Server](https://jeonghunlee.github.io/local-ai-agent-mcp/mcp/mcp_server_local.html)
     * Supported Github Issues: **Github Issues and REPORTS/RESULTS (Automation)**  
         * :material-alert-circle-outline: [Github Issues (Automation)](https://github.com/JeonghunLee/local-ai-agent-mcp/issues)  
- 
-
-
 
 * **Scope**
-    * AI Agent usage
-    * MCP Tool integration
-    * GitHub automation
-    * Local TEST execution
-    * CI/CD/CT workflow
+    * **Local MCP Server** in Python (STDIO) with two entrypoints, **direct** and **runner**, that share one runtime and one tool catalog
+    * TEST tools in three groups, **Setup, Test, and Log** (ping smoke tests now, real build, flash, and serial log tools planned)
+    * **Issue-based CT**: the Issue label selects a Self-hosted runner or Jenkins
+    * **CI/CD**: documentation build, deploy, and release with GitHub Actions on a GitHub-hosted runner
+    * **One rule file for all AI Agents**: `AGENTS.md`, which `CLAUDE.md` only imports
+    * VS Code Tasks for the documentation on **Windows and Linux**, based on a Python venv
 
 <br>
 
-
 !!! success "Technical Summary"
-    - AI-based CI/CD/CT automation for code generation, review, testing, and deployment..
-
+    - AI Agent and MCP based test automation using **Python, MCP, VS Code, GitHub Issues, GitHub Actions, Self-hosted runner, Jenkins, and MkDocs**.
 
 <br>
 
