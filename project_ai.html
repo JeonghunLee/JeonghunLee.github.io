@@ -384,7 +384,12 @@ The blog is primarily written in Korean, with <strong>English support available 
 </li>
 </ul>
 <p><br/></p>
-<pre class="mermaid"><code>flowchart TB
+<pre class="mermaid"><code>---
+config:
+  flowchart:
+    curve: step
+---
+flowchart TB
     subgraph ENTRY["Test Request"]
         direction LR
         AGENT["AI Agent &lt;br/&gt; VS Code MCP Gateway"]
@@ -585,7 +590,12 @@ flowchart TB
 </li>
 </ul>
 <p><br/></p>
-<pre class="mermaid"><code>flowchart TB
+<pre class="mermaid"><code>---
+config:
+  flowchart:
+    curve: step
+---
+flowchart TB
     subgraph AGENTS["AI Agents in parallel"]
         direction LR
         A1["Claude Code &lt;br/&gt; own Worktree"]
