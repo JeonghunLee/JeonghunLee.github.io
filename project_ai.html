@@ -477,6 +477,7 @@ flowchart TB
 <li>Start the same tests from <strong>VS Code</strong>, an <strong>AI Agent (local MCP)</strong>, or <strong>GitHub Issues / Actions</strong></li>
 <li>Validate firmware step by step: <strong>Mock → QEMU → HIL</strong>, and flash only the image that passed the earlier tests</li>
 <li>Review results with a <strong>Local LLM (Ollama)</strong>, and keep every run as a <strong>Markdown</strong> report and history</li>
+<li>Store the results of GitHub requests in a <strong>DB Branch</strong>, separate from the source code</li>
 </ul>
 </li>
 </ul>
@@ -512,6 +513,8 @@ flowchart TB
     RES["Result JSON / Log &lt;br/&gt; Execution ID"]
     LLM["Local LLM (Ollama) &lt;br/&gt; pytest CT analysis"]
     REPORT(["Markdown Report &lt;br/&gt; MkDocs, Pandoc, GitHub Issue"])
+    DB[("DB Branch &lt;br/&gt; ct-result_NNNN")]
+    SITE(["GitHub Pages &lt;br/&gt; Test Results"])
     EVID(["Tiered Report &lt;br/&gt; Evidence for each stage"])
 
     VS &amp; MCP &amp; GH --&gt; RUN
@@ -522,14 +525,15 @@ flowchart TB
     HIL -.- BOARD
     RES --&gt; LLM --&gt; REPORT
     RES --&gt; REPORT
+    REPORT --&gt;|GitHub request| DB --&gt; SITE
     TIER --&gt; EVID
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:3px,font-weight:bold
     class VS,MCP,GH entry
-    class RUN,T1,QEMU,RES,LLM,MDUT result
-    class HIL,REPORT,EVID,BOARD,EQUIP focus
+    class RUN,T1,QEMU,RES,LLM,MDUT,DB result
+    class HIL,REPORT,EVID,BOARD,EQUIP,SITE focus
     style ENTRY fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
     style TIER fill:#2f9e4411,stroke:#2f9e44,stroke-dasharray:5 5</code></pre>
 <p><br/></p>
@@ -543,6 +547,7 @@ flowchart TB
 <li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/AI-driven-CI-CT/architecture/system-architecture.html">System Architecture</a></li>
 <li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/AI-driven-CI-CT/architecture/system-architecture.html#architecture-by-area">Architecture by Area</a></li>
 <li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/AI-driven-CI-CT/test-framework/fixtures.html">Fixtures</a></li>
+<li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/AI-driven-CI-CT/test-framework/test-equipment.html">Test Equipment</a></li>
 <li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/AI-driven-CI-CT/architecture/ai-agent-mcp.html">AI Agent and MCP</a></li>
 <li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/AI-driven-CI-CT/architecture/mock-qemu-hil.html">Mock / QEMU / HIL</a></li>
 </ul>
@@ -552,6 +557,8 @@ flowchart TB
 </ul>
 </li>
 <li><strong>TEST REPORTS/RESULTS (Automation)</strong> <ul>
+<li><span class="twemoji"><svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M7 2v2h1v14a4 4 0 0 0 4 4 4 4 0 0 0 4-4V4h1V2zm4 14c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1m2-4c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1m1-5h-4V4h4z"></path></svg></span> <a href="https://jeonghunlee.github.io/AI-driven-CI-CT/test-results/overview.html">Test Results Overview (DB Branch)</a></li>
+<li><span class="twemoji"><svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M7 2v2h1v14a4 4 0 0 0 4 4 4 4 0 0 0 4-4V4h1V2zm4 14c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1m2-4c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1m1-5h-4V4h4z"></path></svg></span> <a href="https://jeonghunlee.github.io/AI-driven-CI-CT/tests/groups/index.html">Group TEST Results</a></li>
 <li><span class="twemoji"><svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M7 2v2h1v14a4 4 0 0 0 4 4 4 4 0 0 0 4-4V4h1V2zm4 14c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1m2-4c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1m1-5h-4V4h4z"></path></svg></span> <a href="https://jeonghunlee.github.io/AI-driven-CI-CT/tests/pytest/index.html">Pytest TEST Results</a></li>
 <li><span class="twemoji"><svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M7 2v2h1v14a4 4 0 0 0 4 4 4 4 0 0 0 4-4V4h1V2zm4 14c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1m2-4c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1m1-5h-4V4h4z"></path></svg></span> <a href="https://jeonghunlee.github.io/AI-driven-CI-CT/tests/unittest/index.html">Unittest TEST Results</a></li>
 </ul>
@@ -563,13 +570,15 @@ flowchart TB
 <ul>
 <li><strong>pytest CT</strong> managed by TEST ID (UART, USB, Network, FPGA, Digilent, FTDI), and function-level <strong>unittest</strong></li>
 <li><strong>Fixtures</strong> that combine one or more TEST Interfaces and Equipment into one test set (<strong>Mock</strong> for all, <strong>HIL</strong> for the test equipment)</li>
-<li><strong>HIL equipment check</strong> on real devices without a target board: <strong>Digilent Analog Discovery 2</strong> (oscilloscope, logic analyzer, pattern generator) and <strong>FTDI FT2232H</strong> (MPSSE loopback)</li>
+<li><strong>HIL equipment check</strong> on real devices without a target board: <strong>Digilent Analog Discovery 2</strong> (oscilloscope, logic analyzer, pattern and waveform generator, voltmeter, spectrum) and <strong>FTDI FT2232H</strong> on an ESP-Prog board (MPSSE loopback, GPIO, SPI, I2C, JTAG)</li>
 <li><strong>Tiered firmware validation</strong>: Host tests, QEMU boot, then optional Flash and measurement on a real board</li>
 <li>HIL bench support in Tier 2: <strong>PyVISA, Saleae Logic 2, Digilent WaveForms</strong>, with a Device Lock, SHA-256 image check, and recovery</li>
 <li><strong>HIL permission</strong>: hardware tests are blocked by default for every entry point</li>
 <li><strong>Local MCP Server</strong> that runs only registered tests for the AI Agent</li>
 <li>GitHub Actions on GitHub-hosted and <strong>Self-hosted runners</strong> (Mock on both, <strong>HIL on the Self-hosted runner</strong>)</li>
 <li>Test requests by <strong>GitHub Issue</strong>: the result comment shows <strong>SVG waveforms</strong> and links to the result page</li>
+<li><strong>Group request</strong>: one Issue runs all checks of one equipment, such as <code>CT-DIGILENT-*</code> or <code>CT-FTDI-*</code></li>
+<li><strong>DB Branch</strong> (<code>ct-result_NNNN</code>): keeps the results of GitHub requests, and the site shows them by DB Branch</li>
 <li>Failure analysis with Ollama, and reports with MkDocs and Pandoc</li>
 </ul>
 </li>
