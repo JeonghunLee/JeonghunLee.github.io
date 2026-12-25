@@ -120,6 +120,7 @@ flowchart TB
     * Start the same tests from **VS Code**, an **AI Agent (local MCP)**, or **GitHub Issues / Actions**
     * Validate firmware step by step: **Mock → QEMU → HIL**, and flash only the image that passed the earlier tests
     * Review results with a **Local LLM (Ollama)**, and keep every run as a **Markdown** report and history
+    * Store the results of GitHub requests in a **DB Branch**, separate from the source code
 
 <br>
 
@@ -155,6 +156,8 @@ flowchart TB
     RES["Result JSON / Log <br/> Execution ID"]
     LLM["Local LLM (Ollama) <br/> pytest CT analysis"]
     REPORT(["Markdown Report <br/> MkDocs, Pandoc, GitHub Issue"])
+    DB[("DB Branch <br/> ct-result_NNNN")]
+    SITE(["GitHub Pages <br/> Test Results"])
     EVID(["Tiered Report <br/> Evidence for each stage"])
 
     VS & MCP & GH --> RUN
@@ -165,14 +168,15 @@ flowchart TB
     HIL -.- BOARD
     RES --> LLM --> REPORT
     RES --> REPORT
+    REPORT -->|GitHub request| DB --> SITE
     TIER --> EVID
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:3px,font-weight:bold
     class VS,MCP,GH entry
-    class RUN,T1,QEMU,RES,LLM,MDUT result
-    class HIL,REPORT,EVID,BOARD,EQUIP focus
+    class RUN,T1,QEMU,RES,LLM,MDUT,DB result
+    class HIL,REPORT,EVID,BOARD,EQUIP,SITE focus
     style ENTRY fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
     style TIER fill:#2f9e4411,stroke:#2f9e44,stroke-dasharray:5 5
 ```
@@ -186,24 +190,29 @@ flowchart TB
         * :fontawesome-solid-book: DOC: [System Architecture](https://jeonghunlee.github.io/AI-driven-CI-CT/architecture/system-architecture.html)
         * :fontawesome-solid-book: DOC: [Architecture by Area](https://jeonghunlee.github.io/AI-driven-CI-CT/architecture/system-architecture.html#architecture-by-area)
         * :fontawesome-solid-book: DOC: [Fixtures](https://jeonghunlee.github.io/AI-driven-CI-CT/test-framework/fixtures.html)
+        * :fontawesome-solid-book: DOC: [Test Equipment](https://jeonghunlee.github.io/AI-driven-CI-CT/test-framework/test-equipment.html)
         * :fontawesome-solid-book: DOC: [AI Agent and MCP](https://jeonghunlee.github.io/AI-driven-CI-CT/architecture/ai-agent-mcp.html)
         * :fontawesome-solid-book: DOC: [Mock / QEMU / HIL](https://jeonghunlee.github.io/AI-driven-CI-CT/architecture/mock-qemu-hil.html)
     * Supported Github Issues: **Github Issues and REPORTS/RESULTS (Automation)**   
         * :material-alert-circle-outline: [Github Issues (Automation)](https://github.com/JeonghunLee/AI-driven-CI-CT/issues)         
     * **TEST REPORTS/RESULTS (Automation)**   
+        * :material-test-tube: [Test Results Overview (DB Branch)](https://jeonghunlee.github.io/AI-driven-CI-CT/test-results/overview.html)
+        * :material-test-tube: [Group TEST Results](https://jeonghunlee.github.io/AI-driven-CI-CT/tests/groups/index.html)
         * :material-test-tube: [Pytest TEST Results](https://jeonghunlee.github.io/AI-driven-CI-CT/tests/pytest/index.html)
         * :material-test-tube: [Unittest TEST Results](https://jeonghunlee.github.io/AI-driven-CI-CT/tests/unittest/index.html)
 
 * **Scope**
     * **pytest CT** managed by TEST ID (UART, USB, Network, FPGA, Digilent, FTDI), and function-level **unittest**
     * **Fixtures** that combine one or more TEST Interfaces and Equipment into one test set (**Mock** for all, **HIL** for the test equipment)
-    * **HIL equipment check** on real devices without a target board: **Digilent Analog Discovery 2** (oscilloscope, logic analyzer, pattern generator) and **FTDI FT2232H** (MPSSE loopback)
+    * **HIL equipment check** on real devices without a target board: **Digilent Analog Discovery 2** (oscilloscope, logic analyzer, pattern and waveform generator, voltmeter, spectrum) and **FTDI FT2232H** on an ESP-Prog board (MPSSE loopback, GPIO, SPI, I2C, JTAG)
     * **Tiered firmware validation**: Host tests, QEMU boot, then optional Flash and measurement on a real board
     * HIL bench support in Tier 2: **PyVISA, Saleae Logic 2, Digilent WaveForms**, with a Device Lock, SHA-256 image check, and recovery
     * **HIL permission**: hardware tests are blocked by default for every entry point
     * **Local MCP Server** that runs only registered tests for the AI Agent
     * GitHub Actions on GitHub-hosted and **Self-hosted runners** (Mock on both, **HIL on the Self-hosted runner**)
     * Test requests by **GitHub Issue**: the result comment shows **SVG waveforms** and links to the result page
+    * **Group request**: one Issue runs all checks of one equipment, such as `CT-DIGILENT-*` or `CT-FTDI-*`
+    * **DB Branch** (`ct-result_NNNN`): keeps the results of GitHub requests, and the site shows them by DB Branch
     * Failure analysis with Ollama, and reports with MkDocs and Pandoc
 
 <br>
