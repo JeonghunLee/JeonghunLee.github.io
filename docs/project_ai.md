@@ -139,6 +139,7 @@ flowchart TB
 
     RUN["pytest CT / unittest <br/> Fixture: Interfaces + Equipment"]
     MDUT["DUT (Mock) <br/> Simulated in software"]
+    EQUIP(["Test Equipment (HIL) <br/> Analog Discovery 2, FT2232H"])
 
     subgraph TIER["Tiered Firmware Validation"]
         direction LR
@@ -160,6 +161,7 @@ flowchart TB
     VS --> T1
     RUN --> RES
     RUN -->|mock| MDUT
+    RUN -->|hil| EQUIP
     HIL -.- BOARD
     RES --> LLM --> REPORT
     RES --> REPORT
@@ -170,7 +172,7 @@ flowchart TB
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:3px,font-weight:bold
     class VS,MCP,GH entry
     class RUN,T1,QEMU,RES,LLM,MDUT result
-    class HIL,REPORT,EVID,BOARD focus
+    class HIL,REPORT,EVID,BOARD,EQUIP focus
     style ENTRY fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
     style TIER fill:#2f9e4411,stroke:#2f9e44,stroke-dasharray:5 5
 ```
@@ -193,13 +195,15 @@ flowchart TB
         * :material-test-tube: [Unittest TEST Results](https://jeonghunlee.github.io/AI-driven-CI-CT/tests/unittest/index.html)
 
 * **Scope**
-    * **pytest CT** managed by TEST ID (UART, USB, Network), and function-level **unittest**
-    * **Fixtures** that combine one or more TEST Interfaces and Equipment into one test set (**Mock** now, HIL fixtures planned)
+    * **pytest CT** managed by TEST ID (UART, USB, Network, FPGA, Digilent, FTDI), and function-level **unittest**
+    * **Fixtures** that combine one or more TEST Interfaces and Equipment into one test set (**Mock** for all, **HIL** for the test equipment)
+    * **HIL equipment check** on real devices without a target board: **Digilent Analog Discovery 2** (oscilloscope, logic analyzer, pattern generator) and **FTDI FT2232H** (MPSSE loopback)
     * **Tiered firmware validation**: Host tests, QEMU boot, then optional Flash and measurement on a real board
     * HIL bench support in Tier 2: **PyVISA, Saleae Logic 2, Digilent WaveForms**, with a Device Lock, SHA-256 image check, and recovery
     * **HIL permission**: hardware tests are blocked by default for every entry point
     * **Local MCP Server** that runs only registered tests for the AI Agent
-    * GitHub Actions on GitHub-hosted and **Self-hosted runners** (Mock now, HIL on Self-hosted runners planned)
+    * GitHub Actions on GitHub-hosted and **Self-hosted runners** (Mock on both, **HIL on the Self-hosted runner**)
+    * Test requests by **GitHub Issue**: the result comment shows **SVG waveforms** and links to the result page
     * Failure analysis with Ollama, and reports with MkDocs and Pandoc
 
 <br>
