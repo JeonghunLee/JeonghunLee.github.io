@@ -154,6 +154,7 @@ Use the general diagram by default. Use the functional diagram only when the gro
 
 | Rule | Example |
 |---|---|
+| Use right-angle connectors in the AI flowcharts in `docs/project_ai.md` | `config.flowchart.curve: step` |
 | Quote every label | `NODE["label"]` |
 | Break long labels with `<br/>` | `["Fails at once <br/> and names the holder"]` |
 | Emphasize with the `focus` class, not with `**…**` | `class SERVER focus` |
