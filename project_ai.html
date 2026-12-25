@@ -496,6 +496,7 @@ flowchart TB
 
     RUN["pytest CT / unittest &lt;br/&gt; Fixture: Interfaces + Equipment"]
     MDUT["DUT (Mock) &lt;br/&gt; Simulated in software"]
+    EQUIP(["Test Equipment (HIL) &lt;br/&gt; Analog Discovery 2, FT2232H"])
 
     subgraph TIER["Tiered Firmware Validation"]
         direction LR
@@ -517,6 +518,7 @@ flowchart TB
     VS --&gt; T1
     RUN --&gt; RES
     RUN --&gt;|mock| MDUT
+    RUN --&gt;|hil| EQUIP
     HIL -.- BOARD
     RES --&gt; LLM --&gt; REPORT
     RES --&gt; REPORT
@@ -527,7 +529,7 @@ flowchart TB
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:3px,font-weight:bold
     class VS,MCP,GH entry
     class RUN,T1,QEMU,RES,LLM,MDUT result
-    class HIL,REPORT,EVID,BOARD focus
+    class HIL,REPORT,EVID,BOARD,EQUIP focus
     style ENTRY fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
     style TIER fill:#2f9e4411,stroke:#2f9e44,stroke-dasharray:5 5</code></pre>
 <p><br/></p>
@@ -559,13 +561,15 @@ flowchart TB
 <li>
 <p><strong>Scope</strong></p>
 <ul>
-<li><strong>pytest CT</strong> managed by TEST ID (UART, USB, Network), and function-level <strong>unittest</strong></li>
-<li><strong>Fixtures</strong> that combine one or more TEST Interfaces and Equipment into one test set (<strong>Mock</strong> now, HIL fixtures planned)</li>
+<li><strong>pytest CT</strong> managed by TEST ID (UART, USB, Network, FPGA, Digilent, FTDI), and function-level <strong>unittest</strong></li>
+<li><strong>Fixtures</strong> that combine one or more TEST Interfaces and Equipment into one test set (<strong>Mock</strong> for all, <strong>HIL</strong> for the test equipment)</li>
+<li><strong>HIL equipment check</strong> on real devices without a target board: <strong>Digilent Analog Discovery 2</strong> (oscilloscope, logic analyzer, pattern generator) and <strong>FTDI FT2232H</strong> (MPSSE loopback)</li>
 <li><strong>Tiered firmware validation</strong>: Host tests, QEMU boot, then optional Flash and measurement on a real board</li>
 <li>HIL bench support in Tier 2: <strong>PyVISA, Saleae Logic 2, Digilent WaveForms</strong>, with a Device Lock, SHA-256 image check, and recovery</li>
 <li><strong>HIL permission</strong>: hardware tests are blocked by default for every entry point</li>
 <li><strong>Local MCP Server</strong> that runs only registered tests for the AI Agent</li>
-<li>GitHub Actions on GitHub-hosted and <strong>Self-hosted runners</strong> (Mock now, HIL on Self-hosted runners planned)</li>
+<li>GitHub Actions on GitHub-hosted and <strong>Self-hosted runners</strong> (Mock on both, <strong>HIL on the Self-hosted runner</strong>)</li>
+<li>Test requests by <strong>GitHub Issue</strong>: the result comment shows <strong>SVG waveforms</strong> and links to the result page</li>
 <li>Failure analysis with Ollama, and reports with MkDocs and Pandoc</li>
 </ul>
 </li>
