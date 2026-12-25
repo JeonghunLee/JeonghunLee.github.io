@@ -76,6 +76,11 @@
 <br>
 
 ```mermaid
+---
+config:
+  flowchart:
+    curve: step
+---
 flowchart TB
     subgraph ENTRY["Test Request"]
         direction LR
@@ -84,7 +89,8 @@ flowchart TB
         GH["GitHub <br/> Issue / Actions"]
     end
 
-    RUN["pytest CT / unittest <br/> Mock or HIL fixture"]
+    RUN["pytest CT / unittest <br/> Fixture: Interfaces + Equipment"]
+    MDUT["DUT (Mock) <br/> Simulated in software"]
 
     subgraph TIER["Tiered Firmware Validation"]
         direction LR
@@ -95,6 +101,8 @@ flowchart TB
         QEMU -->|pass| HIL
     end
 
+    BOARD["DUT (HIL) <br/> Real target board"]
+
     RES["Result JSON / Log <br/> Execution ID"]
     LLM["Local LLM (Ollama) <br/> pytest CT analysis"]
     REPORT(["Markdown Report <br/> MkDocs, Pandoc, GitHub Issue"])
@@ -103,6 +111,8 @@ flowchart TB
     VS & MCP & GH --> RUN
     VS --> T1
     RUN --> RES
+    RUN -->|mock| MDUT
+    HIL -.- BOARD
     RES --> LLM --> REPORT
     RES --> REPORT
     TIER --> EVID
@@ -111,8 +121,8 @@ flowchart TB
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:3px,font-weight:bold
     class VS,MCP,GH entry
-    class RUN,T1,QEMU,RES,LLM result
-    class HIL,REPORT,EVID focus
+    class RUN,T1,QEMU,RES,LLM,MDUT result
+    class HIL,REPORT,EVID,BOARD focus
     style ENTRY fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
     style TIER fill:#2f9e4411,stroke:#2f9e44,stroke-dasharray:5 5
 ```
@@ -124,6 +134,8 @@ flowchart TB
     * Supported Documentation: **GithubPages** Hosting only  
         * :fontawesome-solid-book: DOC: [Documentation](https://jeonghunlee.github.io/AI-driven-CI-CT/index.html)
         * :fontawesome-solid-book: DOC: [System Architecture](https://jeonghunlee.github.io/AI-driven-CI-CT/architecture/system-architecture.html)
+        * :fontawesome-solid-book: DOC: [Architecture by Area](https://jeonghunlee.github.io/AI-driven-CI-CT/architecture/system-architecture.html#architecture-by-area)
+        * :fontawesome-solid-book: DOC: [Fixtures](https://jeonghunlee.github.io/AI-driven-CI-CT/test-framework/fixtures.html)
         * :fontawesome-solid-book: DOC: [AI Agent and MCP](https://jeonghunlee.github.io/AI-driven-CI-CT/architecture/ai-agent-mcp.html)
         * :fontawesome-solid-book: DOC: [Mock / QEMU / HIL](https://jeonghunlee.github.io/AI-driven-CI-CT/architecture/mock-qemu-hil.html)
     * Supported Github Issues: **Github Issues and REPORTS/RESULTS (Automation)**   
@@ -134,11 +146,12 @@ flowchart TB
 
 * **Scope**
     * **pytest CT** managed by TEST ID (UART, USB, Network), and function-level **unittest**
-    * Fixtures that combine the TEST Interface and Equipment, in **Mock or HIL** mode
+    * **Fixtures** that combine one or more TEST Interfaces and Equipment into one test set (**Mock** now, HIL fixtures planned)
     * **Tiered firmware validation**: Host tests, QEMU boot, then optional Flash and measurement on a real board
-    * HIL bench support: **PyVISA, Saleae Logic 2, Digilent WaveForms**, with a Device Lock, SHA-256 image check, and recovery
+    * HIL bench support in Tier 2: **PyVISA, Saleae Logic 2, Digilent WaveForms**, with a Device Lock, SHA-256 image check, and recovery
+    * **HIL permission**: hardware tests are blocked by default for every entry point
     * **Local MCP Server** that runs only registered tests for the AI Agent
-    * GitHub Actions on GitHub-hosted runners (Mock) and **Self-hosted runners (HIL)**
+    * GitHub Actions on GitHub-hosted and **Self-hosted runners** (Mock now, HIL on Self-hosted runners planned)
     * Failure analysis with Ollama, and reports with MkDocs and Pandoc
 
 <br>
