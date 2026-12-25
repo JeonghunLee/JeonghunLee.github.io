@@ -33,8 +33,9 @@
     * Connect Claude, Codex, Ollama, and GitHub operations through MCP   
     * Support MCP-based local execution 
     * Support [Devops CI/CD/CT automation](https://jeonghunlee.github.io/local-ai-agent-mcp/architecture/automation-design.html)   
-        * **Github-based CI/CD/CT: GitHub Actions with Github Issue, Self-hosted runners.**    
-        * Jenkins-based CI/CD/CT: automation within a documentation-first project workflow.
+        * **Github-based CT: Github Issue, GitHub Actions, and Self-hosted runner.**    
+        * Jenkins-based CT: Github Issue webhook and direct Local MCP execution.
+        * Github-based CI/CD: GitHub Actions on a GitHub-hosted runner for documentation build, deploy, and release.
 <br>
 
 * **Links**
