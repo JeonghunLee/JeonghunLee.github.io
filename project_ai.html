@@ -595,10 +595,11 @@ flowchart TB
 <p><br/></p>
 <ul>
 <li><strong>Purpose</strong><ul>
-<li><strong>Parallel AI Agent development</strong> for embedded systems on one Linux server</li>
-<li>Several AI Agents (Claude Code, Codex) work at the same time, on different tasks or as independent reviewers</li>
-<li>Agents do not disturb each other: <strong>Git Worktree</strong> for the source, and the Sub Agent uses a <strong>Device Lock</strong> for each board</li>
-<li>Agents do not wait for easy work: a <strong>Sub Agent (Local LLM, Ollama)</strong> runs CI/CD/CT, repeated tests, Git, and logs from a shared <strong>Queue (FIFO / Priority)</strong></li>
+<li><strong>AI Agents (Claude Code, Codex) build, flash, debug, and test real boards</strong> on a Linux server through <strong>MCP</strong></li>
+<li>The next step after <a href="#ai-driven-embedded-continuous-testing">AI-driven Embedded Continuous Testing</a>: do what a Self-hosted runner cannot, with <strong>Linux tools</strong> such as perf, strace, GDB, and QEMU</li>
+<li><strong>Work is divided</strong>: the AI Agents command and analyze, and a <strong>Sub Agent (Local LLM, Ollama)</strong> does the easy work, such as CI/CD/CT, repeated tests, Git, and logs</li>
+<li><strong>Find rare failures</strong>: repeat a test or a pipeline, and measure how likely it fails</li>
+<li><strong>Protect the hardware</strong>: one job at a time for each board, and nothing is flashed without the approval of the user</li>
 </ul>
 </li>
 </ul>
@@ -609,42 +610,55 @@ config:
     curve: step
 ---
 flowchart TB
-    subgraph AGENTS["AI Agents in parallel"]
+    subgraph ENTRY["Request"]
         direction LR
-        A1["Claude Code &lt;br/&gt; own Worktree"]
-        A2["Codex &lt;br/&gt; own Worktree"]
+        AI["AI Agent &lt;br/&gt; Claude Code, Codex"]
+        CLI["Terminal, cron"]
+        GH["GitHub Issue"]
     end
 
-    MCP(["MCP Server &lt;br/&gt; SSH + STDIO"])
+    MAIN(["Main MCP &lt;br/&gt; Queue, Device Lock, Status"])
 
-    subgraph SUB["Sub Agent: Local LLM (Ollama)"]
-        QUEUE["Queue &lt;br/&gt; FIFO / Priority"]
-        LOCK(["Device Lock &lt;br/&gt; one job per board"])
-        CICD["CI / CD / CT &lt;br/&gt; Build, Flash, Test"]
-        GIT["Git &lt;br/&gt; Commit, Push, PR"]
-        LOG["Logs &lt;br/&gt; UART, /proc, /sys"]
-        QUEUE --&gt; LOCK &amp; GIT &amp; LOG
-        LOCK --&gt; CICD
+    subgraph WORK["Workers"]
+        direction LR
+        PIPE["Pipeline Runner &lt;br/&gt; CI / CD / CT, step by step"]
+        SUBM["Sub MCPs &lt;br/&gt; one single job"]
+        LLM["Sub Agent &lt;br/&gt; Local LLM (Ollama)"]
     end
 
-    TARGET["Embedded Target &lt;br/&gt; Board / QEMU"]
-    REPORT(["Report &lt;br/&gt; Results, Failure Rate"])
+    subgraph TEST["Test Framework (pytest, TEST ID)"]
+        direction LR
+        IF["Test Interface &lt;br/&gt; USB-UART, USB-JTAG"]
+        EQ["Test Equipment &lt;br/&gt; AD2, FT2232H, Wi-Fi Sniffer"]
+        TOOL["Test Tools, Profiler &lt;br/&gt; Linux, FPGA, PCB"]
+        IF ~~~ EQ ~~~ TOOL
+    end
 
-    A1 &amp; A2 --&gt;|command| MCP
-    MCP --&gt; SUB
-    CICD &lt;--&gt; TARGET
-    CICD &amp; GIT &amp; LOG --&gt; REPORT
+    MOCK["Mock, QEMU &lt;br/&gt; no hardware"]
+    BOARD(["HIL &lt;br/&gt; real ESP32"])
+    REPORT["Report &lt;br/&gt; Failure rate, Waveforms"]
+    DB[("DB Branch &lt;br/&gt; db_result_NN")]
+    SITE(["GitHub Pages &lt;br/&gt; Test Results"])
+
+    AI &amp; CLI &amp; GH --&gt; MAIN
+    MAIN --&gt; PIPE &amp; SUBM &amp; LLM
+    PIPE &amp; SUBM &amp; LLM --&gt; TEST
+    TEST --&gt;|mock| MOCK
+    TEST --&gt;|hil| BOARD
+    MOCK &amp; BOARD --&gt; REPORT
+    REPORT --&gt; DB --&gt; SITE
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:3px,font-weight:bold
     classDef target fill:#7048e833,stroke:#7048e8,stroke-width:2px
-    class A1,A2 entry
-    class QUEUE,CICD,GIT,LOG result
-    class MCP,LOCK,REPORT focus
-    class TARGET target
-    style AGENTS fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
-    style SUB fill:#2f9e4411,stroke:#2f9e44,stroke-dasharray:5 5</code></pre>
+    class AI,CLI,GH entry
+    class PIPE,SUBM,LLM,REPORT,DB result
+    class IF,EQ,TOOL,MOCK target
+    class MAIN,BOARD,SITE focus
+    style ENTRY fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
+    style WORK fill:#2f9e4411,stroke:#2f9e44,stroke-dasharray:5 5
+    style TEST fill:#7048e811,stroke:#7048e8,stroke-dasharray:5 5</code></pre>
 <p>The AI Agents analyze the report and decide the next command.</p>
 <p><br/></p>
 <ul>
@@ -653,10 +667,26 @@ flowchart TB
 <ul>
 <li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"></path></svg></span> GIT: <a href="https://github.com/JeonghunLee/MCP-based-Linux-Development-Server">https://github.com/JeonghunLee/MCP-based-Linux-Development-Server</a></li>
 <li>Supported Documentation: <strong>GithubPages</strong> Hosting only  <ul>
-<li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/index.html">Documentation</a></li>
-<li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/architecture.html">System Architecture</a></li>
-<li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/agents.html">Agents and Queue</a></li>
+<li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/index.html">System Architecture</a></li>
+<li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/why-linux.html">Why Linux</a></li>
+<li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/tools/main-mcp.html">Main MCP</a></li>
+<li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/tools/pipeline.html">Pipeline Runner</a></li>
+<li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/test-framework/test-equipment.html">Test Equipment</a></li>
+<li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/test-framework/test-tools.html">Test Tools</a></li>
+<li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/test-framework/profiler.html">Profiler</a></li>
+<li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/test-framework/fixtures.html">Fixtures</a></li>
+<li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/tools/esp32.html">ESP32 with ESP-IDF</a></li>
 <li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/source-structure.html">Source Structure</a></li>
+</ul>
+</li>
+<li>Supported Github Issues: <strong>Github Issues and REPORTS/RESULTS (Automation)</strong> <ul>
+<li><span class="twemoji"><svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M11 15h2v2h-2zm0-8h2v6h-2zm1-5C6.47 2 2 6.5 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2m0 18a8 8 0 0 1-8-8 8 8 0 0 1 8-8 8 8 0 0 1 8 8 8 8 0 0 1-8 8"></path></svg></span> <a href="https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues">Github Issues (Automation)</a></li>
+</ul>
+</li>
+<li><strong>TEST REPORTS/RESULTS (Automation)</strong> <ul>
+<li><span class="twemoji"><svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M7 2v2h1v14a4 4 0 0 0 4 4 4 4 0 0 0 4-4V4h1V2zm4 14c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1m2-4c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1m1-5h-4V4h4z"></path></svg></span> <a href="https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/tests/index.html">Test Results Overview (DB Branch)</a></li>
+<li><span class="twemoji"><svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M7 2v2h1v14a4 4 0 0 0 4 4 4 4 0 0 0 4-4V4h1V2zm4 14c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1m2-4c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1m1-5h-4V4h4z"></path></svg></span> <a href="https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/tests/pytest-results.html">Pytest TEST Results</a></li>
+<li><span class="twemoji"><svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M7 2v2h1v14a4 4 0 0 0 4 4 4 4 0 0 0 4-4V4h1V2zm4 14c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1m2-4c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1m1-5h-4V4h4z"></path></svg></span> <a href="https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/tests/Server-JH/server.html">Remote Server: Server-JH</a></li>
 </ul>
 </li>
 </ul>
@@ -664,11 +694,15 @@ flowchart TB
 <li>
 <p><strong>Scope</strong></p>
 <ul>
-<li>MCP Server / Tool development through <strong>SSH + STDIO</strong></li>
-<li>CI/CD/CT Pipeline: Build, Deploy, Flash, and parallel Tests</li>
-<li>Repeated tests to find the <strong>failure rate</strong>, also from Github Issue labels</li>
-<li>Serial (UART), GDB, and Profiler</li>
-<li>Firmware execution and Crash Dump analysis on a <strong>QEMU virtual board (Cortex-M3)</strong></li>
+<li><strong>Main MCP</strong> through <strong>SSH + STDIO</strong>: one entry point with a queue, a Device Lock, and the status of every <strong>Sub MCP</strong></li>
+<li><strong>Pipeline Runner</strong>: Build, Flash, and Test in a fixed order, also repeated, with the <strong>failure rate</strong> in the report</li>
+<li><strong>Test Interface</strong>: USB-UART and USB-JTAG of a real <strong>ESP32</strong></li>
+<li><strong>Test Equipment</strong>: <strong>Digilent Analog Discovery 2</strong>, <strong>FTDI FT2232H</strong>, and an own <a href="project_esp_series.html#wifi-sniffer-esp32-s3">WIFI Sniffer (ESP32-S3)</a></li>
+<li><strong>Test Tools</strong>: GDB, strace, ltrace, Valgrind, tcpdump, FPGA simulation (Icarus Verilog, cocotb), and PCB checks (<strong>KiCad, ngspice, Gerbv</strong>)</li>
+<li><strong>Profiler</strong>: perf, callgrind, gprof, uftrace, iperf3, systemd-analyze, and the FreeRTOS task statistics</li>
+<li><strong>Virtual boards</strong> with QEMU: Cortex-M3 and ESP32, with Crash Dump analysis</li>
+<li><strong>Fixtures</strong> for custom tests that combine two or more functions, such as a wave generator and an oscilloscope</li>
+<li>Test requests by <strong>GitHub Issue</strong>, and results with <strong>explained waveforms</strong> in a <strong>DB Branch</strong></li>
 <li>GitHub Actions CI, Release, and documentation</li>
 </ul>
 </li>
@@ -677,8 +711,12 @@ flowchart TB
 <div class="admonition success">
 <p class="admonition-title">Technical Summary</p>
 <ul>
-<li>Parallel AI Agent development on a Linux server using <strong>Python, MCP, SSH, Git Worktree, Ollama, QEMU, GDB, pytest, GitHub Actions, and MkDocs</strong>.</li>
+<li>AI Agent based embedded development and test on a Linux server using <strong>Python, MCP, SSH, pytest, Mock/QEMU/HIL, ESP-IDF, OpenOCD, GDB, perf, Ollama, GitHub Actions, and MkDocs</strong>.</li>
 </ul>
+</div>
+<div class="admonition info">
+<p class="admonition-title">License</p>
+<p>GPL-3.0. The WIFI Sniffer has its own license, Apache-2.0.</p>
 </div>
 <p><br/></p>
 </article>
