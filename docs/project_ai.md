@@ -227,10 +227,11 @@ flowchart TB
 <br>
 
 * **Purpose**
-    * **Parallel AI Agent development** for embedded systems on one Linux server
-    * Several AI Agents (Claude Code, Codex) work at the same time, on different tasks or as independent reviewers
-    * Agents do not disturb each other: **Git Worktree** for the source, and the Sub Agent uses a **Device Lock** for each board
-    * Agents do not wait for easy work: a **Sub Agent (Local LLM, Ollama)** runs CI/CD/CT, repeated tests, Git, and logs from a shared **Queue (FIFO / Priority)**
+    * **AI Agents (Claude Code, Codex) build, flash, debug, and test real boards** on a Linux server through **MCP**
+    * The next step after [AI-driven Embedded Continuous Testing](#ai-driven-embedded-continuous-testing): do what a Self-hosted runner cannot, with **Linux tools** such as perf, strace, GDB, and QEMU
+    * **Work is divided**: the AI Agents command and analyze, and a **Sub Agent (Local LLM, Ollama)** does the easy work, such as CI/CD/CT, repeated tests, Git, and logs
+    * **Find rare failures**: repeat a test or a pipeline, and measure how likely it fails
+    * **Protect the hardware**: one job at a time for each board, and nothing is flashed without the approval of the user
 
 <br>
 
@@ -241,42 +242,55 @@ config:
     curve: step
 ---
 flowchart TB
-    subgraph AGENTS["AI Agents in parallel"]
+    subgraph ENTRY["Request"]
         direction LR
-        A1["Claude Code <br/> own Worktree"]
-        A2["Codex <br/> own Worktree"]
+        AI["AI Agent <br/> Claude Code, Codex"]
+        CLI["Terminal, cron"]
+        GH["GitHub Issue"]
     end
 
-    MCP(["MCP Server <br/> SSH + STDIO"])
+    MAIN(["Main MCP <br/> Queue, Device Lock, Status"])
 
-    subgraph SUB["Sub Agent: Local LLM (Ollama)"]
-        QUEUE["Queue <br/> FIFO / Priority"]
-        LOCK(["Device Lock <br/> one job per board"])
-        CICD["CI / CD / CT <br/> Build, Flash, Test"]
-        GIT["Git <br/> Commit, Push, PR"]
-        LOG["Logs <br/> UART, /proc, /sys"]
-        QUEUE --> LOCK & GIT & LOG
-        LOCK --> CICD
+    subgraph WORK["Workers"]
+        direction LR
+        PIPE["Pipeline Runner <br/> CI / CD / CT, step by step"]
+        SUBM["Sub MCPs <br/> one single job"]
+        LLM["Sub Agent <br/> Local LLM (Ollama)"]
     end
 
-    TARGET["Embedded Target <br/> Board / QEMU"]
-    REPORT(["Report <br/> Results, Failure Rate"])
+    subgraph TEST["Test Framework (pytest, TEST ID)"]
+        direction LR
+        IF["Test Interface <br/> USB-UART, USB-JTAG"]
+        EQ["Test Equipment <br/> AD2, FT2232H, Wi-Fi Sniffer"]
+        TOOL["Test Tools, Profiler <br/> Linux, FPGA, PCB"]
+        IF ~~~ EQ ~~~ TOOL
+    end
 
-    A1 & A2 -->|command| MCP
-    MCP --> SUB
-    CICD <--> TARGET
-    CICD & GIT & LOG --> REPORT
+    MOCK["Mock, QEMU <br/> no hardware"]
+    BOARD(["HIL <br/> real ESP32"])
+    REPORT["Report <br/> Failure rate, Waveforms"]
+    DB[("DB Branch <br/> db_result_NN")]
+    SITE(["GitHub Pages <br/> Test Results"])
+
+    AI & CLI & GH --> MAIN
+    MAIN --> PIPE & SUBM & LLM
+    PIPE & SUBM & LLM --> TEST
+    TEST -->|mock| MOCK
+    TEST -->|hil| BOARD
+    MOCK & BOARD --> REPORT
+    REPORT --> DB --> SITE
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:3px,font-weight:bold
     classDef target fill:#7048e833,stroke:#7048e8,stroke-width:2px
-    class A1,A2 entry
-    class QUEUE,CICD,GIT,LOG result
-    class MCP,LOCK,REPORT focus
-    class TARGET target
-    style AGENTS fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
-    style SUB fill:#2f9e4411,stroke:#2f9e44,stroke-dasharray:5 5
+    class AI,CLI,GH entry
+    class PIPE,SUBM,LLM,REPORT,DB result
+    class IF,EQ,TOOL,MOCK target
+    class MAIN,BOARD,SITE focus
+    style ENTRY fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
+    style WORK fill:#2f9e4411,stroke:#2f9e44,stroke-dasharray:5 5
+    style TEST fill:#7048e811,stroke:#7048e8,stroke-dasharray:5 5
 ```
 
 The AI Agents analyze the report and decide the next command.
@@ -286,22 +300,41 @@ The AI Agents analyze the report and decide the next command.
 * **Links**
     * :fontawesome-brands-git-alt: GIT: https://github.com/JeonghunLee/MCP-based-Linux-Development-Server
     * Supported Documentation: **GithubPages** Hosting only  
-        * :fontawesome-solid-book: DOC: [Documentation](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/index.html)
-        * :fontawesome-solid-book: DOC: [System Architecture](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/architecture.html)
-        * :fontawesome-solid-book: DOC: [Agents and Queue](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/agents.html)
+        * :fontawesome-solid-book: DOC: [System Architecture](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/index.html)
+        * :fontawesome-solid-book: DOC: [Why Linux](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/why-linux.html)
+        * :fontawesome-solid-book: DOC: [Main MCP](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/tools/main-mcp.html)
+        * :fontawesome-solid-book: DOC: [Pipeline Runner](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/tools/pipeline.html)
+        * :fontawesome-solid-book: DOC: [Test Equipment](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/test-framework/test-equipment.html)
+        * :fontawesome-solid-book: DOC: [Test Tools](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/test-framework/test-tools.html)
+        * :fontawesome-solid-book: DOC: [Profiler](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/test-framework/profiler.html)
+        * :fontawesome-solid-book: DOC: [Fixtures](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/test-framework/fixtures.html)
+        * :fontawesome-solid-book: DOC: [ESP32 with ESP-IDF](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/tools/esp32.html)
         * :fontawesome-solid-book: DOC: [Source Structure](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/source-structure.html)
+    * Supported Github Issues: **Github Issues and REPORTS/RESULTS (Automation)**   
+        * :material-alert-circle-outline: [Github Issues (Automation)](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues)
+    * **TEST REPORTS/RESULTS (Automation)**   
+        * :material-test-tube: [Test Results Overview (DB Branch)](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/tests/index.html)
+        * :material-test-tube: [Pytest TEST Results](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/tests/pytest-results.html)
+        * :material-test-tube: [Remote Server: Server-JH](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/tests/Server-JH/server.html)
 
 * **Scope**
-    * MCP Server / Tool development through **SSH + STDIO**
-    * CI/CD/CT Pipeline: Build, Deploy, Flash, and parallel Tests
-    * Repeated tests to find the **failure rate**, also from Github Issue labels
-    * Serial (UART), GDB, and Profiler
-    * Firmware execution and Crash Dump analysis on a **QEMU virtual board (Cortex-M3)**
+    * **Main MCP** through **SSH + STDIO**: one entry point with a queue, a Device Lock, and the status of every **Sub MCP**
+    * **Pipeline Runner**: Build, Flash, and Test in a fixed order, also repeated, with the **failure rate** in the report
+    * **Test Interface**: USB-UART and USB-JTAG of a real **ESP32**
+    * **Test Equipment**: **Digilent Analog Discovery 2**, **FTDI FT2232H**, and an own [WIFI Sniffer (ESP32-S3)](project_esp_series.md#wifi-sniffer-esp32-s3)
+    * **Test Tools**: GDB, strace, ltrace, Valgrind, tcpdump, FPGA simulation (Icarus Verilog, cocotb), and PCB checks (**KiCad, ngspice, Gerbv**)
+    * **Profiler**: perf, callgrind, gprof, uftrace, iperf3, systemd-analyze, and the FreeRTOS task statistics
+    * **Virtual boards** with QEMU: Cortex-M3 and ESP32, with Crash Dump analysis
+    * **Fixtures** for custom tests that combine two or more functions, such as a wave generator and an oscilloscope
+    * Test requests by **GitHub Issue**, and results with **explained waveforms** in a **DB Branch**
     * GitHub Actions CI, Release, and documentation
 
 <br>
 
 !!! success "Technical Summary"
-    - Parallel AI Agent development on a Linux server using **Python, MCP, SSH, Git Worktree, Ollama, QEMU, GDB, pytest, GitHub Actions, and MkDocs**.
+    - AI Agent based embedded development and test on a Linux server using **Python, MCP, SSH, pytest, Mock/QEMU/HIL, ESP-IDF, OpenOCD, GDB, perf, Ollama, GitHub Actions, and MkDocs**.
+
+!!! info "License"
+    GPL-3.0. The WIFI Sniffer has its own license, Apache-2.0.
 
 <br>
