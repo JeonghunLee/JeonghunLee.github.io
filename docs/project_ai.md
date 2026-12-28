@@ -222,7 +222,9 @@ flowchart TB
 
 <br>
 
-## MCP-based Linux Development Server
+<a id="mcp-based-linux-development-server"></a>
+
+## AI-driven Embedded Development Platform
 
 <br>
 
@@ -298,24 +300,24 @@ The AI Agents analyze the report and decide the next command.
 <br>
 
 * **Links**
-    * :fontawesome-brands-git-alt: GIT: https://github.com/JeonghunLee/MCP-based-Linux-Development-Server
+    * :fontawesome-brands-git-alt: GIT: https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform
     * Supported Documentation: **GithubPages** Hosting only  
-        * :fontawesome-solid-book: DOC: [System Architecture](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/index.html)
-        * :fontawesome-solid-book: DOC: [Why Linux](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/why-linux.html)
-        * :fontawesome-solid-book: DOC: [Main MCP](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/tools/main-mcp.html)
-        * :fontawesome-solid-book: DOC: [Pipeline Runner](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/tools/pipeline.html)
-        * :fontawesome-solid-book: DOC: [Test Equipment](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/test-framework/test-equipment.html)
-        * :fontawesome-solid-book: DOC: [Test Tools](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/test-framework/test-tools.html)
-        * :fontawesome-solid-book: DOC: [Profiler](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/test-framework/profiler.html)
-        * :fontawesome-solid-book: DOC: [Fixtures](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/test-framework/fixtures.html)
-        * :fontawesome-solid-book: DOC: [ESP32 with ESP-IDF](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/tools/esp32.html)
-        * :fontawesome-solid-book: DOC: [Source Structure](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/source-structure.html)
+        * :fontawesome-solid-book: DOC: [System Architecture](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/index.html)
+        * :fontawesome-solid-book: DOC: [Why Linux](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/why-linux.html)
+        * :fontawesome-solid-book: DOC: [Main MCP](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tools/main-mcp.html)
+        * :fontawesome-solid-book: DOC: [Pipeline Runner](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tools/pipeline.html)
+        * :fontawesome-solid-book: DOC: [Test Equipment](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/test-framework/test-equipment.html)
+        * :fontawesome-solid-book: DOC: [Test Tools](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/test-framework/test-tools.html)
+        * :fontawesome-solid-book: DOC: [Profiler](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/test-framework/profiler.html)
+        * :fontawesome-solid-book: DOC: [Fixtures](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/test-framework/fixtures.html)
+        * :fontawesome-solid-book: DOC: [ESP32 with ESP-IDF](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tools/esp32.html)
+        * :fontawesome-solid-book: DOC: [Source Structure](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/source-structure.html)
     * Supported Github Issues: **Github Issues and REPORTS/RESULTS (Automation)**   
-        * :material-alert-circle-outline: [Github Issues (Automation)](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues)
+        * :material-alert-circle-outline: [Github Issues (Automation)](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues)
     * **TEST REPORTS/RESULTS (Automation)**   
-        * :material-test-tube: [Test Results Overview (DB Branch)](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/tests/index.html)
-        * :material-test-tube: [Pytest TEST Results](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/tests/pytest-results.html)
-        * :material-test-tube: [Remote Server: Server-JH](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/tests/Server-JH/server.html)
+        * :material-test-tube: [Test Results Overview (DB Branch)](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/index.html)
+        * :material-test-tube: [Pytest TEST Results](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/pytest-results.html)
+        * :material-test-tube: [Remote Server: Server-JH](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/Server-JH/server.html)
 
 * **Scope**
     * **Main MCP** through **SSH + STDIO**: one entry point with a queue, a Device Lock, and the status of every **Sub MCP**
