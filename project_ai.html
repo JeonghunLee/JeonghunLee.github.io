@@ -618,7 +618,7 @@ flowchart TB
         GH["GitHub Issue"]
     end
 
-    MAIN(["Main MCP &lt;br/&gt; Queue, Device Lock, Status"])
+    MAIN(["Main MCP &lt;br/&gt; Device Lock, Status"])
 
     subgraph WORK["Workers"]
         direction LR
@@ -627,7 +627,7 @@ flowchart TB
         LLM["Sub Agent &lt;br/&gt; Local LLM (Ollama)"]
     end
 
-    subgraph TEST["Test Framework (pytest, TEST ID)"]
+    subgraph TEST["Test Framework (pytest, CT_ID, DV_ID)"]
         direction LR
         IF["Test Interface &lt;br/&gt; USB-UART, USB-JTAG"]
         EQ["Test Equipment &lt;br/&gt; AD2, FT2232H, Wi-Fi Sniffer"]
@@ -636,7 +636,7 @@ flowchart TB
     end
 
     MOCK["Mock, QEMU &lt;br/&gt; no hardware"]
-    BOARD(["HIL &lt;br/&gt; real ESP32"])
+    BOARD(["HIL &lt;br/&gt; real ESP32, ESP32-S3"])
     REPORT["Report &lt;br/&gt; Failure rate, Waveforms"]
     DB[("DB Branch &lt;br/&gt; db_result_NN")]
     SITE(["GitHub Pages &lt;br/&gt; Test Results"])
@@ -677,6 +677,9 @@ flowchart TB
 <li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/test-framework/profiler.html">Profiler</a></li>
 <li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/test-framework/fixtures.html">Fixtures</a></li>
 <li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tools/esp32.html">ESP32 with ESP-IDF</a></li>
+<li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/ids.html">IDs</a></li>
+<li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/code-modification.html">Code Modification</a></li>
+<li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/hardware/overview.html">Hardware Verification</a></li>
 <li><span class="twemoji"><svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"></path></svg></span> DOC: <a href="https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/source-structure.html">Source Structure</a></li>
 </ul>
 </li>
@@ -686,6 +689,9 @@ flowchart TB
 </li>
 <li><strong>TEST REPORTS/RESULTS (Automation)</strong> <ul>
 <li><span class="twemoji"><svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M7 2v2h1v14a4 4 0 0 0 4 4 4 4 0 0 0 4-4V4h1V2zm4 14c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1m2-4c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1m1-5h-4V4h4z"></path></svg></span> <a href="https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/index.html">Test Results Overview (DB Branch)</a></li>
+<li><span class="twemoji"><svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M7 2v2h1v14a4 4 0 0 0 4 4 4 4 0 0 0 4-4V4h1V2zm4 14c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1m2-4c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1m1-5h-4V4h4z"></path></svg></span> <a href="https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/pipeline-results.html">Pipeline Results</a></li>
+<li><span class="twemoji"><svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M7 2v2h1v14a4 4 0 0 0 4 4 4 4 0 0 0 4-4V4h1V2zm4 14c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1m2-4c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1m1-5h-4V4h4z"></path></svg></span> <a href="https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/ci-cd-results.html">CI/CD Results</a></li>
+<li><span class="twemoji"><svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M7 2v2h1v14a4 4 0 0 0 4 4 4 4 0 0 0 4-4V4h1V2zm4 14c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1m2-4c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1m1-5h-4V4h4z"></path></svg></span> <a href="https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/hardware-results.html">Hardware Results</a></li>
 <li><span class="twemoji"><svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M7 2v2h1v14a4 4 0 0 0 4 4 4 4 0 0 0 4-4V4h1V2zm4 14c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1m2-4c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1m1-5h-4V4h4z"></path></svg></span> <a href="https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/pytest-results.html">Pytest TEST Results</a></li>
 <li><span class="twemoji"><svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M7 2v2h1v14a4 4 0 0 0 4 4 4 4 0 0 0 4-4V4h1V2zm4 14c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1m2-4c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1m1-5h-4V4h4z"></path></svg></span> <a href="https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/Server-JH/server.html">Remote Server: Server-JH</a></li>
 </ul>
@@ -695,9 +701,12 @@ flowchart TB
 <li>
 <p><strong>Scope</strong></p>
 <ul>
-<li><strong>Main MCP</strong> through <strong>SSH + STDIO</strong>: one entry point with a queue, a Device Lock, and the status of every <strong>Sub MCP</strong></li>
+<li><strong>Main MCP</strong> through <strong>SSH + STDIO</strong>: one entry point with a Device Lock and the status of every <strong>Sub MCP</strong></li>
 <li><strong>Pipeline Runner</strong>: Build, Flash, and Test in a fixed order, also repeated, with the <strong>failure rate</strong> in the report</li>
-<li><strong>Test Interface</strong>: USB-UART and USB-JTAG of a real <strong>ESP32</strong></li>
+<li><strong>One ID for each work</strong>: <code>CI_ID</code> (build), <code>CD_ID</code> (flash), <code>CT_ID</code> (board test), <code>DV_ID</code> (design test), and <code>RUN_ID</code> for each start</li>
+<li><strong>From a failure to its fix</strong>: <code>BUG_ID</code> with the analysis, <code>PATCH_ID</code> with the change, approval of the user, then the same test again</li>
+<li><strong>Hardware design</strong>: each version of a board has an <code>HW_ID</code>, and its schematic, layout, and simulation are checked</li>
+<li><strong>Test Interface</strong>: USB-UART and USB-JTAG of a real <strong>ESP32</strong>, and USB-UART of a real <strong>ESP32-S3</strong></li>
 <li><strong>Test Equipment</strong>: <strong>Digilent Analog Discovery 2</strong>, <strong>FTDI FT2232H</strong>, and an own <a href="project_esp_series.html#wifi-sniffer-esp32-s3">WIFI Sniffer (ESP32-S3)</a></li>
 <li><strong>Test Tools</strong>: GDB, strace, ltrace, Valgrind, tcpdump, FPGA simulation (Icarus Verilog, cocotb), and PCB checks (<strong>KiCad, ngspice, Gerbv</strong>)</li>
 <li><strong>Profiler</strong>: perf, callgrind, gprof, uftrace, iperf3, systemd-analyze, and the FreeRTOS task statistics</li>
