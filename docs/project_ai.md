@@ -251,7 +251,7 @@ flowchart TB
         GH["GitHub Issue"]
     end
 
-    MAIN(["Main MCP <br/> Queue, Device Lock, Status"])
+    MAIN(["Main MCP <br/> Device Lock, Status"])
 
     subgraph WORK["Workers"]
         direction LR
@@ -260,7 +260,7 @@ flowchart TB
         LLM["Sub Agent <br/> Local LLM (Ollama)"]
     end
 
-    subgraph TEST["Test Framework (pytest, TEST ID)"]
+    subgraph TEST["Test Framework (pytest, CT_ID, DV_ID)"]
         direction LR
         IF["Test Interface <br/> USB-UART, USB-JTAG"]
         EQ["Test Equipment <br/> AD2, FT2232H, Wi-Fi Sniffer"]
@@ -269,7 +269,7 @@ flowchart TB
     end
 
     MOCK["Mock, QEMU <br/> no hardware"]
-    BOARD(["HIL <br/> real ESP32"])
+    BOARD(["HIL <br/> real ESP32, ESP32-S3"])
     REPORT["Report <br/> Failure rate, Waveforms"]
     DB[("DB Branch <br/> db_result_NN")]
     SITE(["GitHub Pages <br/> Test Results"])
@@ -311,18 +311,27 @@ The AI Agents analyze the report and decide the next command.
         * :fontawesome-solid-book: DOC: [Profiler](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/test-framework/profiler.html)
         * :fontawesome-solid-book: DOC: [Fixtures](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/test-framework/fixtures.html)
         * :fontawesome-solid-book: DOC: [ESP32 with ESP-IDF](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tools/esp32.html)
+        * :fontawesome-solid-book: DOC: [IDs](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/ids.html)
+        * :fontawesome-solid-book: DOC: [Code Modification](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/code-modification.html)
+        * :fontawesome-solid-book: DOC: [Hardware Verification](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/hardware/overview.html)
         * :fontawesome-solid-book: DOC: [Source Structure](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/source-structure.html)
     * Supported Github Issues: **Github Issues and REPORTS/RESULTS (Automation)**   
         * :material-alert-circle-outline: [Github Issues (Automation)](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues)
     * **TEST REPORTS/RESULTS (Automation)**   
         * :material-test-tube: [Test Results Overview (DB Branch)](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/index.html)
+        * :material-test-tube: [Pipeline Results](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/pipeline-results.html)
+        * :material-test-tube: [CI/CD Results](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/ci-cd-results.html)
+        * :material-test-tube: [Hardware Results](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/hardware-results.html)
         * :material-test-tube: [Pytest TEST Results](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/pytest-results.html)
         * :material-test-tube: [Remote Server: Server-JH](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/Server-JH/server.html)
 
 * **Scope**
-    * **Main MCP** through **SSH + STDIO**: one entry point with a queue, a Device Lock, and the status of every **Sub MCP**
+    * **Main MCP** through **SSH + STDIO**: one entry point with a Device Lock and the status of every **Sub MCP**
     * **Pipeline Runner**: Build, Flash, and Test in a fixed order, also repeated, with the **failure rate** in the report
-    * **Test Interface**: USB-UART and USB-JTAG of a real **ESP32**
+    * **One ID for each work**: `CI_ID` (build), `CD_ID` (flash), `CT_ID` (board test), `DV_ID` (design test), and `RUN_ID` for each start
+    * **From a failure to its fix**: `BUG_ID` with the analysis, `PATCH_ID` with the change, approval of the user, then the same test again
+    * **Hardware design**: each version of a board has an `HW_ID`, and its schematic, layout, and simulation are checked
+    * **Test Interface**: USB-UART and USB-JTAG of a real **ESP32**, and USB-UART of a real **ESP32-S3**
     * **Test Equipment**: **Digilent Analog Discovery 2**, **FTDI FT2232H**, and an own [WIFI Sniffer (ESP32-S3)](project_esp_series.md#wifi-sniffer-esp32-s3)
     * **Test Tools**: GDB, strace, ltrace, Valgrind, tcpdump, FPGA simulation (Icarus Verilog, cocotb), and PCB checks (**KiCad, ngspice, Gerbv**)
     * **Profiler**: perf, callgrind, gprof, uftrace, iperf3, systemd-analyze, and the FreeRTOS task statistics
