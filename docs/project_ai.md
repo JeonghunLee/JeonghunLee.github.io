@@ -221,9 +221,6 @@ flowchart TB
 !!! success "Technical Summary"
     - AI-driven Embedded Continuous Testing using **Python, pytest, unittest, Mock/QEMU/HIL, MCP, Ollama, VS Code, GitHub Actions, MkDocs, and Pandoc**.
 
-!!! info "License"
-    GPL-3.0.
-
 <br>
 
 <a id="mcp-based-linux-development-server"></a>
