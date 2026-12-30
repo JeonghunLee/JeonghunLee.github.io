@@ -121,6 +121,7 @@ flowchart TB
     * Validate firmware step by step: **Mock → QEMU → HIL**, and flash only the image that passed the earlier tests
     * Review results with a **Local LLM (Ollama)**, and keep every run as a **Markdown** report and history
     * Store the results of GitHub requests in a **DB Branch**, separate from the source code
+    * The next step is the [AI-driven Embedded Development Platform](#ai-driven-embedded-development-platform): build, flash, and debug on a Linux server
 
 <br>
 
@@ -220,6 +221,9 @@ flowchart TB
 !!! success "Technical Summary"
     - AI-driven Embedded Continuous Testing using **Python, pytest, unittest, Mock/QEMU/HIL, MCP, Ollama, VS Code, GitHub Actions, MkDocs, and Pandoc**.
 
+!!! info "License"
+    GPL-3.0.
+
 <br>
 
 <a id="mcp-based-linux-development-server"></a>
@@ -233,7 +237,8 @@ flowchart TB
     * The next step after [AI-driven Embedded Continuous Testing](#ai-driven-embedded-continuous-testing): do what a Self-hosted runner cannot, with **Linux tools** such as perf, strace, GDB, and QEMU
     * **Work is divided**: the AI Agents command and analyze, and a **Sub Agent (Local LLM, Ollama)** does the easy work, such as CI/CD/CT, repeated tests, Git, and logs
     * **Find rare failures**: repeat a test or a pipeline, and measure how likely it fails
-    * **Protect the hardware**: one job at a time for each board, and nothing is flashed without the approval of the user
+    * **Several boards at the same time**: every test and pipeline has a `BOARD_ID`, and the Main MCP gives each board to one job at a time
+    * **Protect the hardware**: nothing is flashed without the approval of the user
 
 <br>
 
@@ -251,7 +256,7 @@ flowchart TB
         GH["GitHub Issue"]
     end
 
-    MAIN(["Main MCP <br/> Device Lock, Status"])
+    MAIN(["Main MCP <br/> Device Lock, Queue, Status"])
 
     subgraph WORK["Workers"]
         direction LR
@@ -270,7 +275,7 @@ flowchart TB
 
     MOCK["Mock, QEMU <br/> no hardware"]
     BOARD(["HIL <br/> real ESP32, ESP32-S3"])
-    REPORT["Report <br/> Failure rate, Waveforms"]
+    REPORT["Report <br/> Failure rate, Waveforms, Logs"]
     DB[("DB Branch <br/> db_result_NN")]
     SITE(["GitHub Pages <br/> Test Results"])
 
@@ -303,15 +308,17 @@ The AI Agents analyze the report and decide the next command.
     * :fontawesome-brands-git-alt: GIT: https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform
     * Supported Documentation: **GithubPages** Hosting only  
         * :fontawesome-solid-book: DOC: [System Architecture](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/index.html)
+        * :fontawesome-solid-book: DOC: [Getting Started: Linux Server Setup](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/linux-server-setup.html)
         * :fontawesome-solid-book: DOC: [Why Linux](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/why-linux.html)
         * :fontawesome-solid-book: DOC: [Main MCP](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tools/main-mcp.html)
-        * :fontawesome-solid-book: DOC: [Pipeline Runner](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tools/pipeline.html)
+        * :fontawesome-solid-book: DOC: [Pipeline Runner](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tools/pipeline-runner.html)
         * :fontawesome-solid-book: DOC: [Test Equipment](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/test-framework/test-equipment.html)
         * :fontawesome-solid-book: DOC: [Test Tools](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/test-framework/test-tools.html)
-        * :fontawesome-solid-book: DOC: [Profiler](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/test-framework/profiler.html)
+        * :fontawesome-solid-book: DOC: [Profiler](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/test-framework/profilers.html)
         * :fontawesome-solid-book: DOC: [Fixtures](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/test-framework/fixtures.html)
         * :fontawesome-solid-book: DOC: [ESP32 with ESP-IDF](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tools/esp32.html)
-        * :fontawesome-solid-book: DOC: [IDs](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/ids.html)
+        * :fontawesome-solid-book: DOC: [ID Structure](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/id-structure.html)
+        * :fontawesome-solid-book: DOC: [Toolchains and Docker](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/toolchains.html)
         * :fontawesome-solid-book: DOC: [Code Modification](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/code-modification.html)
         * :fontawesome-solid-book: DOC: [Hardware Verification](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/hardware/overview.html)
         * :fontawesome-solid-book: DOC: [Source Structure](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/source-structure.html)
@@ -322,28 +329,31 @@ The AI Agents analyze the report and decide the next command.
         * :material-test-tube: [Pipeline Results](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/pipeline-results.html)
         * :material-test-tube: [CI/CD Results](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/ci-cd-results.html)
         * :material-test-tube: [Hardware Results](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/hardware-results.html)
-        * :material-test-tube: [Pytest TEST Results](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/pytest-results.html)
+        * :material-test-tube: [CT Results](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/ct-results.html)
+        * :material-test-tube: [AI Logs (Local LLM, Codex)](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/ai-logs.html)
         * :material-test-tube: [Remote Server: Server-JH](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/Server-JH/server.html)
 
 * **Scope**
-    * **Main MCP** through **SSH + STDIO**: one entry point with a Device Lock and the status of every **Sub MCP**
+    * **Main MCP** through **SSH + STDIO**: one entry point with a Device Lock, a queue, and the status of every **Sub MCP**
     * **Pipeline Runner**: Build, Flash, and Test in a fixed order, also repeated, with the **failure rate** in the report
-    * **One ID for each work**: `CI_ID` (build), `CD_ID` (flash), `CT_ID` (board test), `DV_ID` (design test), and `RUN_ID` for each start
+    * **One ID for each work**: `CI_ID` (build), `CD_ID` (flash), `CT_ID` (board test), `DV_ID` (design test), `PIPELINE_ID` (all together), and `RUN_ID` for each start
+    * **Names that explain themselves**: `PL-ESP32_S3-CI-CD-CT-MULTI-Full-001` names the board, the stages, the kind of tests, and the purpose
+    * **Builds in Docker**: one image for ARM, one for the ESP32 series, and one with the host tools
     * **From a failure to its fix**: `BUG_ID` with the analysis, `PATCH_ID` with the change, approval of the user, then the same test again
     * **Hardware design**: each version of a board has an `HW_ID`, and its schematic, layout, and simulation are checked
-    * **Test Interface**: USB-UART and USB-JTAG of a real **ESP32**, and USB-UART of a real **ESP32-S3**
+    * **Test Interface**: USB-UART and USB-JTAG of a real **ESP32** and a real **ESP32-S3**
     * **Test Equipment**: **Digilent Analog Discovery 2**, **FTDI FT2232H**, and an own [WIFI Sniffer (ESP32-S3)](project_esp_series.md#wifi-sniffer-esp32-s3)
     * **Test Tools**: GDB, strace, ltrace, Valgrind, tcpdump, FPGA simulation (Icarus Verilog, cocotb), and PCB checks (**KiCad, ngspice, Gerbv**)
     * **Profiler**: perf, callgrind, gprof, uftrace, iperf3, systemd-analyze, and the FreeRTOS task statistics
-    * **Virtual boards** with QEMU: Cortex-M3 and ESP32, with Crash Dump analysis
+    * **Virtual boards** with QEMU: Cortex-M3, ESP32, and ARM64 Linux, with Crash Dump analysis
     * **Fixtures** for custom tests that combine two or more functions, such as a wave generator and an oscilloscope
-    * Test requests by **GitHub Issue**, and results with **explained waveforms** in a **DB Branch**
+    * Test requests by **GitHub Issue**, and results with **explained waveforms**, test logs, and **AI Logs** in a **DB Branch**
     * GitHub Actions CI, Release, and documentation
 
 <br>
 
 !!! success "Technical Summary"
-    - AI Agent based embedded development and test on a Linux server using **Python, MCP, SSH, pytest, Mock/QEMU/HIL, ESP-IDF, OpenOCD, GDB, perf, Ollama, GitHub Actions, and MkDocs**.
+    - AI Agent based embedded development and test on a Linux server using **Python, MCP, SSH, pytest, Mock/QEMU/HIL, ESP-IDF, Docker, OpenOCD, GDB, perf, Ollama, GitHub Actions, and MkDocs**.
 
 !!! info "License"
     GPL-3.0. The WIFI Sniffer has its own license, Apache-2.0.
