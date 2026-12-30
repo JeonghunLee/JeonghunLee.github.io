@@ -327,7 +327,6 @@ The AI Agents analyze the report and decide the next command.
         * :material-test-tube: [CI/CD Results](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/ci-cd-results.html)
         * :material-test-tube: [Hardware Results](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/hardware-results.html)
         * :material-test-tube: [CT Results](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/ct-results.html)
-        * :material-test-tube: [AI Logs (Local LLM, Codex)](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/ai-logs.html)
         * :material-test-tube: [Remote Server: Server-JH](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/Server-JH/server.html)
 
 * **Scope**
